@@ -14,30 +14,63 @@
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col justify-between font-sans selection:bg-indigo-500 selection:text-white">
 
-  <!-- ==================== STAGE 1: TERMS & CONDITIONS MODAL ==================== -->
-  <div id="termsModal" class="fixed inset-0 bg-black/95 backdrop-blur-md flex items-center justify-center z-50 p-3 sm:p-5">
+  <!-- ==================== PRIVACY POLICY MODAL ==================== -->
+  <div id="privacyModal" class="hidden fixed inset-0 bg-black/90 backdrop-blur-md flex items-center justify-center z-50 p-3 sm:p-5">
     <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-2xl w-full p-5 sm:p-7 shadow-2xl space-y-4">
       <div class="flex items-center justify-between border-b border-slate-800 pb-3.5">
         <div>
-          <span class="text-[11px] uppercase tracking-wider text-indigo-400 font-semibold">Zyclolix Desk • Legal & Usage Policy</span>
-          <h2 class="text-xl sm:text-2xl font-bold text-white mt-0.5">Terms & Conditions</h2>
+          <span class="text-[11px] uppercase tracking-wider text-emerald-400 font-semibold">Zyclolix Desk • Data & Privacy</span>
+          <h2 class="text-xl sm:text-2xl font-bold text-white mt-0.5">Privacy Policy</h2>
+        </div>
+        <span class="text-xs px-2.5 py-1 rounded-full bg-slate-800 text-slate-300 font-mono">Updated 02/12/2026</span>
+      </div>
+
+      <div class="p-4 sm:p-5 rounded-xl bg-slate-950 border border-slate-800 text-xs sm:text-sm text-slate-300 leading-relaxed space-y-3 max-h-[56vh] overflow-y-auto">
+        <p><strong>Effective Date:</strong> 02/12/2026 &nbsp;|&nbsp; <strong>Last Updated:</strong> 02/12/2026</p>
+        <p><strong>1. Information We Process:</strong> When you sign in with Google via Firebase Authentication, we process authentication details required to identify your user session (UID). Inside Zyclolix Desk, we store the tasks, notes, and daily check-ins you create, and format meeting notes in your browser.</p>
+        <p><strong>2. Storage &amp; Isolation:</strong> Cloud workspace items are stored in Firebase Realtime Database under your user path (<code>/users/$uid</code>) and protected by account-scoped security rules so other users cannot read or write your records.</p>
+        <p><strong>3. Third-Party Services:</strong> Zyclolix Desk relies on Firebase and web/styling providers subject to their own policies and availability.</p>
+        <p><strong>4. Your Choices &amp; Deletion:</strong> You can delete individual items inside the app or contact <a href="mailto:codemint.support@gmail.com" class="text-indigo-400 underline">codemint.support@gmail.com</a> for privacy and data inquiries. Avoid placing passwords, financial credentials, or sensitive secrets in notes or tasks.</p>
+      </div>
+
+      <div class="flex justify-end pt-1">
+        <button type="button" onclick="closePrivacyModal()"
+          class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs sm:text-sm font-semibold text-white cursor-pointer">
+          Close Privacy Policy
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== STAGE 1: TERMS & CONDITIONS MODAL ==================== -->
+  <div id="termsModal" class="fixed inset-0 bg-black/95 backdrop-blur-md flex items-center justify-center z-40 p-3 sm:p-5">
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-2xl w-full p-5 sm:p-7 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3.5">
+        <div>
+          <span class="text-[11px] uppercase tracking-wider text-indigo-400 font-semibold">Zyclolix Desk • Terms &amp; Conditions of Use</span>
+          <h2 class="text-xl sm:text-2xl font-bold text-white mt-0.5">Terms &amp; Conditions</h2>
+          <p class="text-[11px] text-slate-400 mt-0.5">Effective Date: 02/12/2026 • Last Updated: 02/12/2026</p>
         </div>
         <span class="text-xs px-2.5 py-1 rounded-full bg-slate-800 text-slate-300 font-mono">Step 1 of 3</span>
       </div>
 
-      <div id="termsEssayBox" class="p-4 sm:p-5 rounded-xl bg-slate-950 border border-slate-800 text-xs sm:text-sm text-slate-300 leading-relaxed space-y-4 max-h-[56vh] overflow-y-auto">
-        <p>
-          <strong>1. Acceptance and Purpose of Zyclolix Desk:</strong> Welcome to Zyclolix Desk. This application provides a dashboard for formatting meeting notes into action summaries, logging daily check-ins, and managing to-do tasks and quick notes. By clicking Accept below or continuing to access Zyclolix Desk, you agree to every part of these Terms and Conditions. If you disagree with any part, click Cancel.
+      <div class="p-4 sm:p-5 rounded-xl bg-slate-950 border border-slate-800 text-xs sm:text-sm text-slate-300 leading-relaxed space-y-3.5 max-h-[54vh] overflow-y-auto">
+        <p class="text-amber-300/90 text-xs">
+          <strong>IMPORTANT NOTICE:</strong> Please read these Terms and Conditions carefully before using Zyclolix Desk. They explain the rules for using the application, user responsibilities, service limits, and liability limitations. These Terms do not remove rights or obligations that cannot legally be excluded.
         </p>
-        <p>
-          <strong>2. Zero Liability for Scams, Fraud, and Misbehavior:</strong> Zyclolix Desk is a neutral software tool and does not monitor, verify, or control how users or third parties communicate or act. If any scam, fraud, impersonation, abuse, spam, or misbehavior happens to you or involves your use of Zyclolix Desk, you agree that you, the developer, the owner, and anybody else are not responsible for it in any way.
-        </p>
-        <p>
-          <strong>3. Zero Liability for Data Loss, Corruption, or Leaks:</strong> Browser storage, networks, cloud databases, and authentication providers can experience outages, bugs, or configuration issues. If any data loss, accidental deletion, sync issue, or data leak occurs, you agree that you, the developer, the owner, and anybody else are not responsible for it. Never store passwords, secret keys, financial details, or sensitive records in notes or tasks, and keep backups of important information.
-        </p>
-        <p>
-          <strong>4. "As-Is" Provision & Support:</strong> Zyclolix Desk is provided "as-is" without warranties of any kind. For support, contact <a href="mailto:codemint.support@gmail.com" class="text-indigo-400 underline font-medium">codemint.support@gmail.com</a>.
-        </p>
+        <p><strong>1. About These Terms:</strong> These Terms and Conditions ("Terms") govern access to and use of Zyclolix Desk ("Zyclolix Desk", the "App", the "Service", "we", "us", or "our"). By accepting these Terms, creating an account, or using the Service, you agree to them. If you do not agree, do not use the Service. Read together with our <button type="button" onclick="openPrivacyModal()" class="text-emerald-400 underline cursor-pointer">Privacy Policy</button>.</p>
+        <p><strong>2. Eligibility &amp; Authority:</strong> You may use the Service only if legally capable of entering a binding agreement under applicable law, or with required authority/supervision where applicable. Do not knowingly submit a child's personal data without required legal consent and safeguards.</p>
+        <p><strong>3. Service &amp; Limitations:</strong> Zyclolix Desk is a general-purpose productivity utility for tasks, notes, daily check-ins, and meeting note summaries. It is not a substitute for professional legal, medical, financial, accounting, or cybersecurity advice, nor a mission-critical or sole backup repository.</p>
+        <p><strong>4. Accounts &amp; Security:</strong> Keep account details accurate, protect your login credentials and devices, and notify <a href="mailto:codemint.support@gmail.com" class="text-indigo-400 underline">codemint.support@gmail.com</a> promptly if you suspect unauthorized access.</p>
+        <p><strong>5. User Content, Acceptable Use &amp; Scams:</strong> You retain rights in your User Content and are responsible for its legality and accuracy. Do not use the Service for fraud, scams, phishing, impersonation, harassment, malware, spam, or unlawful acts. Do not enter passwords, payment credentials, or sensitive secrets into notes or tasks. Independently verify links and third-party messages.</p>
+        <p><strong>6. Data Loss, Third-Party Services &amp; Liability:</strong> Electronic systems and third-party services (such as Firebase) may experience outages, bugs, sync delays, or data loss. Keep your own backups of important information. Provided "as is" and "as available" to the maximum extent permitted by law, without excluding non-excludable statutory rights. Support: <a href="mailto:codemint.support@gmail.com" class="text-indigo-400 underline">codemint.support@gmail.com</a>.</p>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
+        <button type="button" onclick="openPrivacyModal()" class="text-emerald-400 hover:underline cursor-pointer">
+          Read Privacy Policy
+        </button>
+        <span>Support: codemint.support@gmail.com</span>
       </div>
 
       <div class="grid grid-cols-2 gap-3 pt-1">
@@ -54,18 +87,18 @@
   </div>
 
   <!-- ==================== CANCELLED TERMS SCREEN ==================== -->
-  <div id="declinedScreen" class="hidden fixed inset-0 bg-slate-950 flex items-center justify-center z-40 p-5">
+  <div id="declinedScreen" class="hidden fixed inset-0 bg-slate-950 flex items-center justify-center z-30 p-5">
     <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-md w-full p-7 text-center space-y-4">
       <div class="w-12 h-12 rounded-2xl bg-rose-500/10 border border-rose-500/20 text-rose-400 flex items-center justify-center text-xl mx-auto">
         ✕
       </div>
       <h2 class="text-xl font-bold text-white">Terms Cancelled</h2>
       <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
-        You cancelled the Terms & Conditions for Zyclolix Desk. Support: <a href="mailto:codemint.support@gmail.com" class="text-indigo-400 underline">codemint.support@gmail.com</a>.
+        You cancelled the Terms &amp; Conditions for Zyclolix Desk. Review the <button type="button" onclick="openPrivacyModal()" class="text-emerald-400 underline cursor-pointer">Privacy Policy</button> or contact <a href="mailto:codemint.support@gmail.com" class="text-indigo-400 underline">codemint.support@gmail.com</a>.
       </p>
       <button type="button" onclick="reopenTerms()"
         class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs sm:text-sm font-semibold text-white cursor-pointer">
-        Open Terms & Conditions
+        Open Terms &amp; Conditions
       </button>
     </div>
   </div>
@@ -91,17 +124,21 @@
 
       <p id="authErrorMsg" class="text-xs text-rose-400 min-h-[1rem]"></p>
 
-      <button type="button" onclick="reopenTerms()"
-        class="text-xs text-slate-400 hover:text-white underline cursor-pointer">
-        View Terms & Conditions
-      </button>
+      <div class="flex items-center justify-center gap-4 text-xs text-slate-400">
+        <button type="button" onclick="reopenTerms()" class="hover:text-white underline cursor-pointer">
+          Terms &amp; Conditions
+        </button>
+        <span>•</span>
+        <button type="button" onclick="openPrivacyModal()" class="text-emerald-400 hover:underline cursor-pointer">
+          Privacy Policy
+        </button>
+      </div>
     </div>
   </div>
 
   <!-- ==================== STAGE 3: SIGNED-IN UI DASHBOARD ==================== -->
   <div id="dashboardApp" class="hidden min-h-screen flex flex-col justify-between pb-20 md:pb-0">
 
-    <!-- TOP BAR (Windows / Desktop + Android Top Bar) -->
     <header class="border-b border-slate-800/90 bg-slate-950/95 backdrop-blur-md sticky top-0 z-20">
       <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-3">
         <div class="flex items-center gap-2.5 font-bold text-base sm:text-lg text-white">
@@ -116,7 +153,6 @@
           </div>
         </div>
 
-        <!-- DESKTOP / WINDOWS TABS -->
         <nav class="hidden md:flex bg-slate-900 p-1 rounded-xl border border-slate-800 gap-1">
           <button data-tab="overview" onclick="switchTab('overview')"
             class="nav-tab px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white transition cursor-pointer">
@@ -132,11 +168,10 @@
           </button>
           <button data-tab="workspace" onclick="switchTab('workspace')"
             class="nav-tab px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition cursor-pointer">
-            Tasks & Notes
+            Tasks &amp; Notes
           </button>
         </nav>
 
-        <!-- LOGOUT BUTTON -->
         <button id="logoutBtn" type="button"
           class="px-3.5 py-2 rounded-xl bg-rose-600/90 hover:bg-rose-500 text-xs font-semibold text-white transition cursor-pointer shrink-0">
           Logout
@@ -144,27 +179,29 @@
       </div>
     </header>
 
-    <!-- DASHBOARD MAIN CONTENT -->
     <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 flex-grow">
       <p id="dashStatus" class="text-xs text-rose-400 mb-3 min-h-[1rem]"></p>
 
-      <!-- DASHBOARD HOME / OVERVIEW -->
+      <!-- DASHBOARD OVERVIEW -->
       <section id="overviewSection" class="space-y-6">
         <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <span class="text-[11px] uppercase tracking-wider text-indigo-400 font-semibold">Zyclolix Desk Dashboard</span>
+            <span class="text-[11px] uppercase tracking-wider text-indigo-400 font-semibold">Zyclolix Desk Dashboard • Updated 02/12/2026</span>
             <h1 class="text-xl sm:text-2xl font-bold text-white mt-0.5">Welcome to Your Workspace</h1>
             <p id="welcomeEmail" class="text-xs sm:text-sm text-slate-400 mt-1">Synced securely to your Google account.</p>
           </div>
-          <div class="flex gap-2.5">
-            <button onclick="switchTab('workspace')"
+          <div class="flex flex-wrap gap-2.5">
+            <button type="button" onclick="openPrivacyModal()"
+              class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-emerald-400 border border-slate-700 cursor-pointer">
+              Privacy Policy
+            </button>
+            <button type="button" onclick="switchTab('workspace')"
               class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-semibold text-white cursor-pointer">
               + New Task / Note
             </button>
           </div>
         </div>
 
-        <!-- STATS CARDS -->
         <div class="grid grid-cols-3 gap-3 sm:gap-5">
           <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5">
             <p class="text-[11px] uppercase tracking-wider text-slate-400">Open Tasks</p>
@@ -180,7 +217,6 @@
           </div>
         </div>
 
-        <!-- QUICK MODULE CARDS -->
         <div class="grid md:grid-cols-3 gap-4 sm:gap-5">
           <button onclick="switchTab('formatter')" class="text-left bg-slate-900 hover:bg-slate-900/80 border border-slate-800 hover:border-indigo-500/50 rounded-2xl p-5 space-y-2 transition cursor-pointer">
             <div class="text-xl">📋</div>
@@ -194,7 +230,7 @@
           </button>
           <button onclick="switchTab('workspace')" class="text-left bg-slate-900 hover:bg-slate-900/80 border border-slate-800 hover:border-indigo-500/50 rounded-2xl p-5 space-y-2 transition cursor-pointer">
             <div class="text-xl">✅</div>
-            <h2 class="text-base font-bold text-white">To-Do Tasks & Notes</h2>
+            <h2 class="text-base font-bold text-white">To-Do Tasks &amp; Notes</h2>
             <p class="text-xs text-slate-400">Add tasks, check them off, and save personal notes synced privately to your account.</p>
           </button>
         </div>
@@ -320,7 +356,7 @@
       <section id="workspaceSection" class="hidden space-y-5">
         <div>
           <span class="text-[11px] uppercase tracking-wider text-indigo-400 font-semibold">Private Account Storage</span>
-          <h1 class="text-xl sm:text-2xl font-bold text-white mt-0.5">To-Do Tasks & Quick Notes</h1>
+          <h1 class="text-xl sm:text-2xl font-bold text-white mt-0.5">To-Do Tasks &amp; Quick Notes</h1>
           <p class="text-xs sm:text-sm text-slate-400 mt-1">
             All tasks and notes are saved under your signed-in Google account.
           </p>
@@ -364,14 +400,13 @@
       </section>
     </main>
 
-    <!-- DESKTOP FOOTER -->
     <footer class="hidden md:block border-t border-slate-900 py-4 px-6 text-center text-xs text-slate-500">
       Powered by <strong class="text-slate-300">Zyclolix Desk</strong> •
-      <button type="button" onclick="reopenTerms()" class="underline hover:text-slate-300 cursor-pointer">Terms & Conditions</button> •
+      <button type="button" onclick="reopenTerms()" class="underline hover:text-slate-300 cursor-pointer">Terms &amp; Conditions</button> •
+      <button type="button" onclick="openPrivacyModal()" class="text-emerald-400 underline hover:text-emerald-300 cursor-pointer">Privacy Policy</button> •
       Support: <a href="mailto:codemint.support@gmail.com" class="underline hover:text-slate-300">codemint.support@gmail.com</a>
     </footer>
 
-    <!-- ANDROID BOTTOM NAVIGATION BAR -->
     <nav class="md:hidden fixed bottom-0 inset-x-0 bg-slate-900/95 backdrop-blur-md border-t border-slate-800 z-30 grid grid-cols-4">
       <button data-tab="overview" onclick="switchTab('overview')"
         class="mobile-tab flex flex-col items-center justify-center py-2.5 text-[10px] font-semibold text-indigo-400 bg-slate-950/60">
@@ -396,7 +431,6 @@
     </nav>
   </div>
 
-  <!-- ==================== FIREBASE & APP LOGIC ==================== -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
     import {
@@ -437,32 +471,13 @@
     let activeRefs = [];
     let latestCheckinsCache = [];
 
-    // Expand Terms & Conditions essay (~120x longer)
-    (function expandTermsEssay() {
-      const box = document.getElementById("termsEssayBox");
-      if (!box) return;
-      const baseText = Array.from(box.querySelectorAll("p")).map(p => p.textContent.trim()).join(" ");
-      const targetLength = Math.max(baseText.length * 120, 36000);
-      const lines = [
-        "By using Zyclolix Desk, you accept full personal responsibility for your actions, messages, links, and accounts.",
-        "Neither you, the developer, the owner, nor anybody else is responsible for any scam, fraud, deceptive scheme, or misbehavior.",
-        "Neither you, the developer, the owner, nor anybody else is responsible for any data loss, deleted entry, sync error, or data leak.",
-        "Support contact for Zyclolix Desk is codemint.support@gmail.com."
-      ];
-      const extra = document.createElement("div");
-      extra.className = "space-y-3 pt-2 border-t border-slate-800/80 text-xs text-slate-400";
-      let len = baseText.length;
-      let n = 5;
-      while (len < targetLength) {
-        const p = document.createElement("p");
-        const txt = `Clause ${n}: ${lines[(n - 5) % lines.length]} ${lines[(n - 4) % lines.length]} ${lines[(n - 3) % lines.length]}`;
-        p.textContent = txt;
-        extra.appendChild(p);
-        len += txt.length;
-        n += 1;
-      }
-      box.appendChild(extra);
-    })();
+    window.openPrivacyModal = function () {
+      document.getElementById("privacyModal").classList.remove("hidden");
+    };
+
+    window.closePrivacyModal = function () {
+      document.getElementById("privacyModal").classList.add("hidden");
+    };
 
     function syncScreens(user) {
       const termsAccepted = sessionStorage.getItem("zyclolix_desk_terms_accepted") === "1";
@@ -596,13 +611,13 @@
       });
     }
 
-    // MEETING NOTES FORMATTER
     window.formatMeetingNotes = function () {
       const title = document.getElementById("meetingTitle").value.trim() || "Meeting Action Summary";
       const raw = document.getElementById("rawNotes").value.trim();
       if (!raw) return;
 
-      const lines = raw.split("\n").map(l => l.trim()).filter(Boolean);
+      const lines = raw.split("
+").map(l => l.trim()).filter(Boolean);
       const decisions = [], actions = [], blockers = [], notes = [];
 
       lines.forEach(line => {
@@ -619,12 +634,30 @@
       });
 
       const today = new Date().toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
-      let summary = `📌 *${title}* (${today})\n`;
-      if (decisions.length) summary += `\n✅ *DECISIONS*\n${decisions.join("\n")}\n`;
-      if (actions.length) summary += `\n⚡ *ACTION ITEMS*\n${actions.join("\n")}\n`;
-      if (blockers.length) summary += `\n🚨 *BLOCKERS*\n${blockers.join("\n")}\n`;
-      if (notes.length) summary += `\n📝 *KEY NOTES*\n${notes.join("\n")}\n`;
-      summary += `\n— Summarized via Zyclolix Desk`;
+      let summary = `📌 *${title}* (${today})
+`;
+      if (decisions.length) summary += `
+✅ *DECISIONS*
+${decisions.join("
+")}
+`;
+      if (actions.length) summary += `
+⚡ *ACTION ITEMS*
+${actions.join("
+")}
+`;
+      if (blockers.length) summary += `
+🚨 *BLOCKERS*
+${blockers.join("
+")}
+`;
+      if (notes.length) summary += `
+📝 *KEY NOTES*
+${notes.join("
+")}
+`;
+      summary += `
+— Summarized via Zyclolix Desk`;
 
       document.getElementById("formattedOutput").innerText = summary;
       document.getElementById("waSummaryBtn").href = "https://wa.me/?text=" + encodeURIComponent(summary);
@@ -637,7 +670,6 @@
       setTimeout(() => (btn.innerText = "Copy Summary"), 1500);
     };
 
-    // DAILY CHECK-IN
     function renderCheckins(items) {
       latestCheckinsCache = items;
       const list = document.getElementById("digestList");
@@ -713,11 +745,18 @@
     window.copyFullDigest = function () {
       if (!latestCheckinsCache.length) return;
       const today = new Date().toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
-      let text = `📊 *Daily Async Digest — ${today}*\n\n`;
+      let text = `📊 *Daily Async Digest — ${today}*
+
+`;
       latestCheckinsCache.forEach(c => {
-        text += `👤 *${c.name}* (${c.time})\n• Done: ${c.done}\n• Next: ${c.next}\n`;
-        if (c.blocker) text += `• 🚨 Blocker: ${c.blocker}\n`;
-        text += `\n`;
+        text += `👤 *${c.name}* (${c.time})
+• Done: ${c.done}
+• Next: ${c.next}
+`;
+        if (c.blocker) text += `• 🚨 Blocker: ${c.blocker}
+`;
+        text += `
+`;
       });
       text += `— Generated with Zyclolix Desk`;
       navigator.clipboard.writeText(text);
@@ -726,7 +765,6 @@
       setTimeout(() => (btn.innerText = "Copy Full Digest for WhatsApp"), 1500);
     };
 
-    // TO-DO TASKS & NOTES
     function renderTasks(items) {
       const list = document.getElementById("taskList");
       document.getElementById("taskCount").textContent = `${items.length} task${items.length === 1 ? "" : "s"}`;
