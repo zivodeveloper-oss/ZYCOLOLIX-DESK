@@ -4,111 +4,117 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta http-equiv="X-UA-Compatible" content="IE=edge" />
-  <title>Zyclolix Audio Tool — AI Media &amp; Document Voice Reader</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%230d9488'/%3E%3Cstop offset='100%25' stop-color='%230284c7'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M18 20h28L20 44h26' stroke='%23fff' stroke-width='6' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E" />
+  <title>Zyclolix Audio Tool — Document, Image &amp; Media to Natural Voice Reader</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%234f46e5'/%3E%3Cstop offset='100%25' stop-color='%230ea5e9'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M18 20h28L20 44h26' stroke='%23fff' stroke-width='6' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Lora:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <style>
     :root {
-      --bg-app: #f1f5f9;
-      --bg-surface: #ffffff;
-      --bg-subtle: #f8fafc;
-      --text-main: #0f172a;
-      --text-muted: #475569;
-      --border-color: #e2e8f0;
-      --accent: #0d9488;
-      --accent-hover: #0f766e;
-      --highlight-bg: #fef08a;
-      --highlight-text: #0f172a;
-      --highlight-ring: #eab308;
-      --reader-font: 'Inter', sans-serif;
+      --bg-page: #f8fafc;
+      --bg-card: #ffffff;
+      --bg-panel: #f1f5f9;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --border-subtle: #e2e8f0;
+      --brand: #4f46e5;
+      --brand-hover: #4338ca;
+      --highlight-fill: #fef08a;
+      --highlight-ink: #0f172a;
+      --highlight-outline: #eab308;
+      --reader-font: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
     }
 
-    body.theme-sepia {
-      --bg-app: #f4efe6;
-      --bg-surface: #fbf8f1;
-      --bg-subtle: #f2ece1;
-      --text-main: #292524;
-      --text-muted: #57534e;
-      --border-color: #e7e0d3;
-      --accent: #b45309;
-      --accent-hover: #92400e;
-      --highlight-bg: #fde047;
-      --highlight-text: #1c1917;
-      --highlight-ring: #ca8a04;
+    body.theme-paper {
+      --bg-page: #f5f0e6;
+      --bg-card: #fdfbf7;
+      --bg-panel: #f3ede0;
+      --text-primary: #1c1917;
+      --text-secondary: #57534e;
+      --border-subtle: #e6dec8;
+      --brand: #b45309;
+      --brand-hover: #92400e;
+      --highlight-fill: #fde047;
+      --highlight-ink: #1c1917;
+      --highlight-outline: #ca8a04;
     }
 
-    body.theme-midnight {
-      --bg-app: #090d16;
-      --bg-surface: #111827;
-      --bg-subtle: #1e293b;
-      --text-main: #f8fafc;
-      --text-muted: #94a3b8;
-      --border-color: #1f2937;
-      --accent: #14b8a6;
-      --accent-hover: #2dd4bf;
-      --highlight-bg: #14b8a6;
-      --highlight-text: #042f2e;
-      --highlight-ring: #5eead4;
+    body.theme-dark {
+      --bg-page: #090d16;
+      --bg-card: #111827;
+      --bg-panel: #1e293b;
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --border-subtle: #1f2937;
+      --brand: #6366f1;
+      --brand-hover: #818cf8;
+      --highlight-fill: #4f46e5;
+      --highlight-ink: #ffffff;
+      --highlight-outline: #a5b4fc;
     }
 
-    body.style-serif { --reader-font: 'Lora', Georgia, serif; }
-    body.style-mono { --reader-font: 'JetBrains Mono', monospace; }
+    body.font-serif { --reader-font: 'Newsreader', Georgia, serif; }
+    body.font-mono { --reader-font: 'JetBrains Mono', monospace; }
 
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      background-color: var(--bg-app);
-      color: var(--text-main);
-      transition: background-color 0.25s ease, color 0.25s ease;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      transition: background-color 0.2s ease, color 0.2s ease;
     }
 
-    .surface-card {
-      background-color: var(--bg-surface);
-      border: 1px solid var(--border-color);
-      transition: background-color 0.25s ease, border-color 0.25s ease;
+    .card-surface {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-subtle);
     }
 
-    .subtle-box {
-      background-color: var(--bg-subtle);
-      border: 1px solid var(--border-color);
+    .panel-surface {
+      background-color: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
     }
 
-    .reader-viewport {
+    .reader-stage {
       font-family: var(--reader-font);
-      line-height: 2.05;
-      letter-spacing: 0.012em;
+      line-height: 2.15;
+      word-spacing: 0.14em;
+      letter-spacing: 0.015em;
       scroll-behavior: smooth;
     }
 
-    .word-token {
+    .reader-paragraph {
+      margin-bottom: 1.5rem;
+      display: block;
+    }
+
+    .word-chip {
       display: inline-block;
-      padding: 2px 4px;
-      margin: 1px 1px;
+      padding: 2px 5px;
+      margin: 1px 2px;
       border-radius: 6px;
       cursor: pointer;
-      transition: background-color 0.14s ease, color 0.14s ease, transform 0.14s ease, box-shadow 0.14s ease;
+      transition: background-color 0.12s ease, color 0.12s ease, transform 0.12s ease, box-shadow 0.12s ease;
     }
 
-    .word-token:hover {
-      background-color: rgba(13, 148, 136, 0.15);
+    .word-chip:hover {
+      background-color: rgba(79, 70, 229, 0.12);
     }
 
-    .word-token.active-word {
-      background-color: var(--highlight-bg);
-      color: var(--highlight-text);
+    .word-chip.is-speaking {
+      background-color: var(--highlight-fill);
+      color: var(--highlight-ink);
       font-weight: 700;
-      box-shadow: 0 0 0 2px var(--highlight-ring), 0 4px 12px rgba(0, 0, 0, 0.12);
+      box-shadow: 0 0 0 2px var(--highlight-outline), 0 4px 14px rgba(0, 0, 0, 0.12);
       transform: translateY(-1px) scale(1.03);
       position: relative;
+      z-index: 2;
     }
 
-    .word-token.active-word::after {
+    .word-chip.is-speaking::after {
       content: '▲';
       position: absolute;
       bottom: -14px;
@@ -116,111 +122,94 @@
       transform: translateX(-50%);
       font-size: 9px;
       line-height: 1;
-      color: var(--accent);
+      color: var(--brand);
       pointer-events: none;
     }
 
-    .word-token.trimmed-out {
-      opacity: 0.35;
+    .word-chip.is-trimmed {
+      opacity: 0.32;
       text-decoration: line-through;
     }
 
-    .custom-scroll::-webkit-scrollbar { width: 7px; height: 7px; }
-    .custom-scroll::-webkit-scrollbar-track { background: transparent; }
-    .custom-scroll::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, 0.35); border-radius: 999px; }
-    .custom-scroll::-webkit-scrollbar-thumb:hover { background: rgba(100, 116, 139, 0.55); }
+    .clean-scroll::-webkit-scrollbar { width: 7px; height: 7px; }
+    .clean-scroll::-webkit-scrollbar-track { background: transparent; }
+    .clean-scroll::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, 0.35); border-radius: 999px; }
 
-    @keyframes pulseWave {
-      0%, 100% { transform: scaleY(0.35); }
+    @keyframes wavePulse {
+      0%, 100% { transform: scaleY(0.3); }
       50% { transform: scaleY(1); }
     }
-    .eq-bar {
+    .wave-bar {
       width: 3px;
       height: 18px;
-      background: var(--accent);
+      background-color: var(--brand);
       border-radius: 999px;
       transform-origin: bottom;
     }
-    .playing .eq-bar:nth-child(1) { animation: pulseWave 0.7s infinite ease-in-out 0.0s; }
-    .playing .eq-bar:nth-child(2) { animation: pulseWave 0.55s infinite ease-in-out 0.15s; }
-    .playing .eq-bar:nth-child(3) { animation: pulseWave 0.8s infinite ease-in-out 0.3s; }
-    .playing .eq-bar:nth-child(4) { animation: pulseWave 0.6s infinite ease-in-out 0.1s; }
-    .playing .eq-bar:nth-child(5) { animation: pulseWave 0.75s infinite ease-in-out 0.25s; }
+    .is-playing .wave-bar:nth-child(1) { animation: wavePulse 0.65s infinite ease-in-out 0.00s; }
+    .is-playing .wave-bar:nth-child(2) { animation: wavePulse 0.52s infinite ease-in-out 0.14s; }
+    .is-playing .wave-bar:nth-child(3) { animation: wavePulse 0.78s infinite ease-in-out 0.28s; }
+    .is-playing .wave-bar:nth-child(4) { animation: wavePulse 0.58s infinite ease-in-out 0.10s; }
+    .is-playing .wave-bar:nth-child(5) { animation: wavePulse 0.70s infinite ease-in-out 0.22s; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
 
-  <!-- AUTHENTICATION & TERMS GATE OVERLAY -->
-  <div id="authGateOverlay" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md">
-    <div class="w-full max-w-2xl rounded-2xl bg-white text-slate-900 shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[92vh]">
-      <!-- Modal Header -->
+  <!-- GOOGLE SIGN-IN & TERMS OVERLAY -->
+  <div id="authModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md">
+    <div class="w-full max-w-xl rounded-2xl bg-white text-slate-900 shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[90vh]">
       <div class="px-6 py-5 bg-slate-900 text-white flex items-center justify-between">
         <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-teal-500 to-sky-600 flex items-center justify-center shadow-lg">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-sky-500 flex items-center justify-center shadow-lg">
             <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
               <path d="M5 6h14L5 18h14" />
             </svg>
           </div>
           <div>
             <h1 class="text-lg font-extrabold tracking-tight">Zyclolix Audio Tool</h1>
-            <p class="text-xs text-slate-300">Secure Google Account Access &amp; Terms Agreement</p>
+            <p class="text-xs text-slate-300">Paper-to-Audio Neural Document Reader</p>
           </div>
         </div>
-        <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-teal-500/20 text-teal-300 border border-teal-500/30">100 Hrs / Month Free</span>
+        <span class="px-3 py-1 rounded-full text-xs font-bold bg-indigo-500/20 text-indigo-300 border border-indigo-400/30">100 Hrs / Month Free</span>
       </div>
 
-      <!-- Terms & Conditions Box -->
-      <div class="p-6 flex-1 overflow-y-auto custom-scroll space-y-4">
+      <div class="p-6 flex-1 overflow-y-auto clean-scroll space-y-4">
         <div class="flex items-center justify-between">
-          <h2 class="text-sm font-bold uppercase tracking-wider text-slate-700">Terms of Service &amp; Privacy Policy</h2>
-          <span class="text-xs text-slate-500">Please review &amp; accept to continue</span>
+          <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-700">Terms of Service &amp; Privacy Policy</h2>
+          <span class="text-xs text-slate-500">Accept to enable Google Sign-In</span>
         </div>
 
-        <div id="termsScrollBox" class="h-56 overflow-y-auto custom-scroll p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600 leading-relaxed space-y-3">
-          <p class="font-semibold text-slate-800">1. Acceptance of Terms &amp; Scope of Service</p>
-          <p>Welcome to Zyclolix Audio Tool. By accessing or using our cloud-based document, image, video, and text-to-speech synthesis platform, you agree to be bound by these Terms of Service and our Privacy Policy. Zyclolix Audio Tool provides automated optical character recognition (OCR), document parsing, neural voice synthesis, and audio export tools strictly for lawful personal, educational, and commercial productivity purposes.</p>
-
-          <p class="font-semibold text-slate-800">2. Account Authentication &amp; Security</p>
-          <p>Access to Zyclolix Audio Tool requires authentication via a valid Google Account. You are solely responsible for maintaining the security of your Google credentials and any activity conducted under your authenticated session. We enforce strict per-user database isolation so that your usage quota and saved audio project metadata remain private to your unique user identifier.</p>
-
-          <p class="font-semibold text-slate-800">3. Monthly Free Tier Allocation (100 Hours)</p>
-          <p>Each verified user receives up to 100.00 hours of complimentary audio synthesis and playback processing per calendar month. Unused monthly hours do not roll over to subsequent billing periods. Automated abuse, multi-account farming, or reverse-engineering of rate-limiting controls may result in immediate suspension of access.</p>
-
-          <p class="font-semibold text-slate-800">4. Intellectual Property, Watermarking &amp; Content Ownership</p>
-          <p>You retain full ownership of all text, PDFs, images, screenshots, and video transcripts you upload or input into the platform. Audio files generated and exported via Zyclolix Audio Tool include our standard spoken attribution ("Audio by Zyclolix Audio Tool") and embedded metadata signature. You warrant that you hold necessary rights or permissions for any copyrighted material processed through the tool.</p>
-
-          <p class="font-semibold text-slate-800">5. Data Processing &amp; Client-Side Privacy</p>
-          <p>Document parsing (PDF), optical character recognition (OCR), and speech rendering execute directly within your browser environment whenever supported, minimizing external server exposure. Account quota metrics and saved project preferences are stored securely in Firebase Realtime Database under authenticated user rules.</p>
-
-          <p class="font-semibold text-slate-800">6. Limitation of Liability &amp; Service Availability</p>
-          <p>Zyclolix Audio Tool is provided on an "as-is" and "as-available" basis without warranties of uninterrupted availability. In no event shall Zyclolix or its developers be liable for indirect, incidental, or consequential damages arising from reliance on automated OCR extraction or synthesized audio output.</p>
+        <div class="h-48 overflow-y-auto clean-scroll p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600 leading-relaxed space-y-2.5">
+          <p class="font-bold text-slate-800">1. Service Usage &amp; Permitted Content</p>
+          <p>Zyclolix Audio Tool converts documents, PDFs, images, screenshots, videos, and text into synchronized spoken audio. You agree to process only content for which you hold lawful rights or personal study permissions.</p>
+          <p class="font-bold text-slate-800">2. Google Authentication &amp; Data Isolation</p>
+          <p>Your account is authenticated via Google OAuth 2.0. Monthly usage quotas and recent session metadata are stored under your private user ID in Firebase Realtime Database.</p>
+          <p class="font-bold text-slate-800">3. Monthly 100-Hour Free Quota</p>
+          <p>Every verified Google account receives 100.00 hours of complimentary audio playback and synthesis per calendar month, automatically resetting on the first day of each month.</p>
+          <p class="font-bold text-slate-800">4. Audio Attribution</p>
+          <p>Generated playback and exported audio files begin with the attribution "Audio by Zyclolix Audio Tool" and include embedded metadata headers.</p>
         </div>
 
-        <label class="flex items-start gap-3 p-3.5 rounded-xl bg-teal-50/70 border border-teal-200 cursor-pointer select-none">
-          <input id="acceptTermsCheckbox" type="checkbox" class="mt-0.5 w-4 h-4 rounded text-teal-600 focus:ring-teal-500 border-slate-300 cursor-pointer" />
+        <label class="flex items-start gap-3 p-3.5 rounded-xl bg-indigo-50 border border-indigo-200 cursor-pointer select-none">
+          <input id="termsCheckbox" type="checkbox" class="mt-0.5 w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500 border-slate-300 cursor-pointer" />
           <span class="text-xs sm:text-sm font-medium text-slate-800">
-            I have read and accept the <span class="font-bold text-teal-700">Terms of Service &amp; Privacy Policy</span> to unlock Google Sign-In.
+            I accept the <span class="font-bold text-indigo-700">Terms &amp; Conditions</span> and Privacy Policy.
           </span>
         </label>
 
-        <!-- Error / Domain Diagnostic Box -->
         <div id="authErrorBox" class="hidden p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-800 space-y-2">
-          <div class="font-bold flex items-center gap-1.5">
-            <span>Authentication Notice:</span>
-            <span id="authErrorTitle">Unable to complete Google Sign-In</span>
-          </div>
-          <p id="authErrorMessage" class="leading-relaxed"></p>
-          <div id="domainHelpRow" class="hidden pt-1 flex items-center justify-between gap-2 bg-white p-2 rounded-lg border border-rose-200">
-            <code id="currentHostDisplay" class="text-[11px] font-mono text-slate-800 truncate"></code>
-            <button type="button" id="copyHostBtn" class="px-2.5 py-1 rounded bg-slate-900 text-white text-[11px] font-semibold hover:bg-slate-800 shrink-0">Copy Domain</button>
+          <div class="font-bold" id="authErrorTitle">Sign-In Notice</div>
+          <p id="authErrorText" class="leading-relaxed"></p>
+          <div id="authDomainRow" class="hidden flex items-center justify-between gap-2 bg-white p-2 rounded-lg border border-rose-200">
+            <code id="authHostText" class="text-[11px] font-mono text-slate-800 truncate"></code>
+            <button type="button" id="copyDomainBtn" class="px-2.5 py-1 rounded bg-slate-900 text-white text-[11px] font-semibold hover:bg-slate-800 shrink-0">Copy Domain</button>
           </div>
         </div>
       </div>
 
-      <!-- Google Sign-In Action Footer -->
       <div class="px-6 py-4 bg-slate-50 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-3">
-        <span class="text-xs text-slate-500">One-click OAuth 2.0 authentication via Google</span>
-        <button id="googleSignInBtn" type="button" disabled
+        <span class="text-xs text-slate-500">One-click Google Account sign-in</span>
+        <button id="googleLoginBtn" type="button" disabled
           class="w-full sm:w-auto inline-flex items-center justify-center gap-3 px-6 py-3 rounded-xl font-bold text-sm bg-slate-900 text-white shadow-md hover:bg-slate-800 disabled:opacity-40 disabled:cursor-not-allowed transition-all cursor-pointer">
           <svg class="w-5 h-5" viewBox="0 0 24 24">
             <path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.7l3.1-3.1C17.3 1.8 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.7 2.8C6.2 7.2 8.9 5 12 5z"/>
@@ -228,57 +217,57 @@
             <path fill="#FBBC05" d="M5.3 14.8c-.2-.8-.4-1.6-.4-2.5s.2-1.7.4-2.5L1.6 7C.6 9 0 11.2 0 13.5s.6 4.5 1.6 6.5l3.7-2.8z"/>
             <path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3.1 0-5.8-2.1-6.7-5l-3.7 2.8C3.5 21.1 7.4 24 12 24z"/>
           </svg>
-          <span id="googleBtnLabel">Continue with Google</span>
+          <span id="googleLoginBtnText">Continue with Google</span>
         </button>
       </div>
     </div>
   </div>
 
-  <!-- TOP NAVIGATION BAR -->
+  <!-- TOP HEADER BAR (PAPER-TO-AUDIO INSPIRED CLEAN STUDIO HEADER) -->
   <header class="sticky top-0 z-30 bg-slate-900 text-white border-b border-slate-800 shadow-sm">
-    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-      <!-- Brand Logo & Top Reference Link -->
+    <div class="max-w-[1460px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
       <div class="flex items-center gap-3 sm:gap-5">
-        <a href="#top" class="flex items-center gap-2.5 group">
-          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-teal-400 to-sky-500 flex items-center justify-center shadow-md group-hover:scale-105 transition-transform">
-            <svg class="w-5 h-5 text-slate-950" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+        <a href="#workspace" class="flex items-center gap-2.5 group">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-sky-500 flex items-center justify-center shadow-md group-hover:scale-105 transition-transform">
+            <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
               <path d="M5 6h14L5 18h14" />
             </svg>
           </div>
           <div class="leading-tight">
             <span class="font-extrabold text-base sm:text-lg tracking-tight block">Zyclolix</span>
-            <span class="text-[11px] text-teal-400 font-semibold tracking-wide uppercase block -mt-0.5">Audio Tool</span>
+            <span class="text-[10px] text-indigo-300 font-bold tracking-widest uppercase block -mt-0.5">Audio Tool</span>
           </div>
         </a>
 
         <a href="https://zyclolix-audio-tool.vercel.app" target="_blank" rel="noopener noreferrer"
-           class="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-xs font-medium text-slate-200 border border-slate-700 transition-colors">
-          <svg class="w-3.5 h-3.5 text-teal-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+           class="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-200 border border-slate-700 transition-colors">
+          <svg class="w-3.5 h-3.5 text-indigo-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/>
           </svg>
           <span>zyclolix-audio-tool.vercel.app</span>
         </a>
       </div>
 
-      <!-- Right Controls: Quota Pill + User Profile -->
       <div class="flex items-center gap-3">
-        <div class="hidden sm:flex items-center gap-2.5 px-3.5 py-1.5 rounded-xl bg-slate-800 border border-slate-700">
+        <!-- Monthly Quota Meter -->
+        <div class="hidden sm:flex items-center gap-3 px-3.5 py-1.5 rounded-xl bg-slate-800 border border-slate-700">
           <div class="text-right">
-            <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Monthly Free Quota</div>
-            <div class="text-xs font-bold text-teal-400"><span id="headerRemainingHours">100.00</span> / 100 hrs left</div>
+            <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Free Monthly Quota</div>
+            <div class="text-xs font-bold text-indigo-300"><span id="quotaHoursText">100.00</span> / 100 hrs left</div>
           </div>
           <div class="w-16 h-2 rounded-full bg-slate-700 overflow-hidden">
-            <div id="headerQuotaBar" class="h-full bg-teal-400 transition-all duration-300" style="width: 100%;"></div>
+            <div id="quotaProgressBar" class="h-full bg-indigo-400 transition-all duration-300" style="width: 100%;"></div>
           </div>
         </div>
 
-        <div id="userProfileChip" class="flex items-center gap-2.5 pl-2 pr-3 py-1 rounded-full bg-slate-800 border border-slate-700">
-          <img id="userAvatarImg" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='20' fill='%230d9488'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='bold' font-size='16'%3EZ%3C/text%3E%3C/svg%3E" alt="User" class="w-7 h-7 rounded-full object-cover bg-teal-600" />
+        <!-- User Account Chip -->
+        <div class="flex items-center gap-2.5 pl-2 pr-3 py-1 rounded-full bg-slate-800 border border-slate-700">
+          <img id="navUserAvatar" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='20' fill='%234f46e5'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='bold' font-size='16'%3EZ%3C/text%3E%3C/svg%3E" alt="User" class="w-7 h-7 rounded-full object-cover bg-indigo-600" />
           <div class="hidden sm:block leading-tight max-w-[140px]">
-            <div id="userDisplayName" class="text-xs font-bold text-white truncate">Not Signed In</div>
-            <div id="userEmailLabel" class="text-[10px] text-slate-400 truncate">Sign in required</div>
+            <div id="navUserName" class="text-xs font-bold text-white truncate">Guest</div>
+            <div id="navUserEmail" class="text-[10px] text-slate-400 truncate">Sign in required</div>
           </div>
-          <button id="signOutBtn" type="button" title="Sign Out" class="ml-1 p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-700 transition-colors cursor-pointer">
+          <button id="logoutBtn" type="button" title="Sign Out" class="ml-1 p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-700 transition-colors cursor-pointer">
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>
             </svg>
@@ -289,274 +278,313 @@
   </header>
 
   <!-- MAIN WORKSPACE -->
-  <main id="top" class="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+  <main id="workspace" class="flex-1 max-w-[1460px] w-full mx-auto px-4 sm:px-6 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
-    <!-- LEFT COLUMN: MEDIA INGESTION & TEXT INPUT (4 COLS) -->
+    <!-- LEFT COLUMN: DOCUMENT / MEDIA UPLOADER & TEXT EDITOR (4 COLS) -->
     <section class="lg:col-span-4 space-y-5">
-      <div class="surface-card rounded-2xl p-5 shadow-sm space-y-4">
+      <div class="card-surface rounded-2xl p-5 shadow-sm space-y-4">
         <div class="flex items-center justify-between">
           <div>
-            <h2 class="text-base font-extrabold tracking-tight">1. Insert Media or Text</h2>
-            <p class="text-xs opacity-75">Images, Screenshots, PDFs, Videos, or Paste Text</p>
+            <h2 class="text-base font-extrabold tracking-tight">1. Upload Document or Media</h2>
+            <p class="text-xs opacity-75">PDFs, Screenshots, Photos, Videos, or Text</p>
           </div>
-          <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-teal-500/10 text-teal-600 border border-teal-500/20">Auto-OCR &amp; Clean</span>
+          <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-indigo-500/10 text-indigo-600 border border-indigo-500/20">Smart Word Repair</span>
         </div>
 
-        <!-- Dropzone -->
-        <div id="dropZone" class="border-2 border-dashed border-slate-300 dark:border-slate-600 rounded-2xl p-6 text-center hover:border-teal-500 transition-colors cursor-pointer subtle-box">
-          <input id="fileInput" type="file" accept=".pdf,.txt,.md,.csv,.json,image/*,video/*" class="hidden" />
-          <div class="w-12 h-12 mx-auto mb-3 rounded-2xl bg-teal-500/10 text-teal-600 flex items-center justify-center">
-            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <div id="uploadDropzone" class="border-2 border-dashed border-slate-300 dark:border-slate-600 rounded-2xl p-6 text-center hover:border-indigo-500 transition-colors cursor-pointer panel-surface">
+          <input id="mediaFileInput" type="file" accept=".pdf,.txt,.md,.csv,.json,.rtf,image/*,video/*" class="hidden" />
+          <div class="w-12 h-12 mx-auto mb-3 rounded-2xl bg-indigo-500/10 text-indigo-600 flex items-center justify-center">
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
             </svg>
           </div>
-          <p class="text-sm font-bold">Drop any file here or <span class="text-teal-600 underline">browse</span></p>
-          <p class="text-xs opacity-70 mt-1">Supports PDF, PNG/JPG Screenshots, TXT, MP4/WebM Video</p>
-          <div class="mt-3 flex flex-wrap justify-center gap-1.5 text-[10px] font-semibold">
+          <p class="text-sm font-bold">Drop any file here or <span class="text-indigo-600 underline">browse files</span></p>
+          <p class="text-xs opacity-70 mt-1">PDF, PNG/JPG Screenshots, MP4/WebM Video, TXT</p>
+          <div class="mt-3 flex flex-wrap justify-center gap-1.5 text-[10px] font-bold">
             <span class="px-2 py-0.5 rounded bg-rose-500/10 text-rose-600">PDF</span>
-            <span class="px-2 py-0.5 rounded bg-sky-500/10 text-sky-600">IMG / OCR</span>
-            <span class="px-2 py-0.5 rounded bg-amber-500/10 text-amber-600">VIDEO</span>
+            <span class="px-2 py-0.5 rounded bg-sky-500/10 text-sky-600">IMAGE OCR</span>
+            <span class="px-2 py-0.5 rounded bg-amber-500/10 text-amber-600">VIDEO OCR</span>
             <span class="px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-600">TEXT</span>
           </div>
         </div>
 
-        <!-- Extraction Progress -->
-        <div id="extractionStatusBox" class="hidden p-3.5 rounded-xl subtle-box space-y-2">
-          <div class="flex items-center justify-between text-xs font-semibold">
-            <span id="extractionStatusLabel">Processing file...</span>
-            <span id="extractionPercent">0%</span>
+        <!-- Extraction Progress Bar -->
+        <div id="ocrProgressBox" class="hidden p-3.5 rounded-xl panel-surface space-y-2">
+          <div class="flex items-center justify-between text-xs font-bold">
+            <span id="ocrProgressLabel">Extracting text...</span>
+            <span id="ocrProgressPct">0%</span>
           </div>
           <div class="w-full h-2 rounded-full bg-slate-200 overflow-hidden">
-            <div id="extractionProgressBar" class="h-full bg-teal-500 transition-all duration-200" style="width: 0%;"></div>
+            <div id="ocrProgressFill" class="h-full bg-indigo-600 transition-all duration-200" style="width: 0%;"></div>
           </div>
         </div>
 
-        <!-- Direct Text Input -->
+        <!-- Text Box -->
         <div class="space-y-2">
           <div class="flex items-center justify-between">
-            <label for="rawTextInput" class="text-xs font-bold uppercase tracking-wider opacity-75">Or Paste / Edit Source Text</label>
-            <button id="clearInputBtn" type="button" class="text-xs font-semibold text-rose-500 hover:underline cursor-pointer">Clear</button>
+            <label for="sourceTextarea" class="text-xs font-bold uppercase tracking-wider opacity-75">Document Text (Auto-Formatted)</label>
+            <div class="flex items-center gap-3">
+              <button id="formatCleanBtn" type="button" class="text-xs font-bold text-indigo-600 hover:underline cursor-pointer">Fix Spacing</button>
+              <button id="clearAllBtn" type="button" class="text-xs font-bold text-rose-500 hover:underline cursor-pointer">Clear</button>
+            </div>
           </div>
-          <textarea id="rawTextInput" rows="6" placeholder="Paste any article, notes, or book paragraph here, or upload a PDF/image/video above..."
-            class="w-full rounded-xl p-3.5 text-sm subtle-box focus:outline-none focus:ring-2 focus:ring-teal-500 resize-y"></textarea>
+          <textarea id="sourceTextarea" rows="7" placeholder="Paste any book page, article, notes, or upload a PDF/image/video above..."
+            class="w-full rounded-xl p-3.5 text-sm panel-surface focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-y leading-relaxed"></textarea>
         </div>
 
-        <button id="generateAudioBtn" type="button"
-          class="w-full py-3.5 px-5 rounded-xl font-extrabold text-sm text-white bg-gradient-to-r from-teal-600 to-sky-600 hover:from-teal-500 hover:to-sky-500 shadow-lg shadow-teal-600/20 flex items-center justify-center gap-2 transition-all cursor-pointer">
+        <button id="loadReaderBtn" type="button"
+          class="w-full py-3.5 px-5 rounded-xl font-extrabold text-sm text-white bg-indigo-600 hover:bg-indigo-500 shadow-lg shadow-indigo-600/20 flex items-center justify-center gap-2 transition-all cursor-pointer">
           <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
           </svg>
-          <span>Generate &amp; Load Audio Reader</span>
+          <span>Prepare &amp; Load Audio Reader</span>
         </button>
       </div>
 
-      <!-- Saved Projects List -->
-      <div class="surface-card rounded-2xl p-5 shadow-sm space-y-3">
+      <!-- Recent Library -->
+      <div class="card-surface rounded-2xl p-5 shadow-sm space-y-3">
         <div class="flex items-center justify-between">
-          <h3 class="text-sm font-extrabold">Your Recent Audio Sessions</h3>
-          <span id="projectCountBadge" class="text-xs font-semibold opacity-70">0 saved</span>
+          <h3 class="text-sm font-extrabold">Your Audio Library</h3>
+          <span id="libraryCountLabel" class="text-xs font-semibold opacity-70">0 items</span>
         </div>
-        <div id="savedProjectsList" class="space-y-2 max-h-56 overflow-y-auto custom-scroll">
-          <p class="text-xs opacity-65 py-4 text-center">Upload a file or generate audio to see your sessions here.</p>
+        <div id="libraryListContainer" class="space-y-2 max-h-52 overflow-y-auto clean-scroll">
+          <p class="text-xs opacity-65 py-4 text-center">No saved sessions yet. Upload a document to start.</p>
         </div>
       </div>
     </section>
 
-    <!-- CENTER COLUMN: LIVE SYNCHRONIZED READER & AUDIO PLAYER (5 COLS) -->
+    <!-- CENTER COLUMN: PAPER-TO-AUDIO TELEPROMPTER & PLAYER (5 COLS) -->
     <section class="lg:col-span-5 space-y-5">
-      <div class="surface-card rounded-2xl p-5 sm:p-6 shadow-sm flex flex-col space-y-5">
-        <!-- Header & Audio Brand Banner -->
+      <div class="card-surface rounded-2xl p-5 sm:p-6 shadow-sm flex flex-col space-y-5">
         <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-200/70">
-          <div>
+          <div class="min-w-0 flex-1">
             <div class="flex items-center gap-2">
-              <span class="inline-block w-2.5 h-2.5 rounded-full bg-teal-500"></span>
-              <h2 id="activeDocTitle" class="text-base sm:text-lg font-extrabold tracking-tight">Ready to Read Your Content</h2>
+              <span class="inline-block w-2.5 h-2.5 rounded-full bg-indigo-500 shrink-0"></span>
+              <h2 id="readerDocTitle" class="text-base sm:text-lg font-extrabold tracking-tight truncate">Ready to Read Your Document</h2>
             </div>
-            <p class="text-xs opacity-75 mt-0.5">Starts with: <span class="font-semibold text-teal-600">"Audio by Zyclolix Audio Tool"</span> • Punctuation pauses enabled</p>
+            <p class="text-xs opacity-75 mt-0.5">
+              Intro: <span class="font-bold text-indigo-600">"Audio by Zyclolix Audio Tool"</span> • Full stop: <span class="font-semibold">0.8s</span> • Sentence: <span class="font-semibold">1.2s</span>
+            </p>
           </div>
 
-          <div id="equalizerBox" class="flex items-end gap-1 h-6 px-2.5 py-1 rounded-lg subtle-box">
-            <span class="eq-bar"></span>
-            <span class="eq-bar"></span>
-            <span class="eq-bar"></span>
-            <span class="eq-bar"></span>
-            <span class="eq-bar"></span>
+          <div id="waveVisualizer" class="flex items-end gap-1 h-6 px-2.5 py-1 rounded-lg panel-surface shrink-0">
+            <span class="wave-bar"></span>
+            <span class="wave-bar"></span>
+            <span class="wave-bar"></span>
+            <span class="wave-bar"></span>
+            <span class="wave-bar"></span>
           </div>
         </div>
 
-        <!-- Primary Transport Controls -->
-        <div class="p-4 rounded-2xl subtle-box space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-3">
-            <div class="flex items-center gap-2.5">
-              <button id="playPauseBtn" type="button"
-                class="px-5 py-2.5 rounded-xl font-extrabold text-sm text-white bg-teal-600 hover:bg-teal-500 shadow-md flex items-center gap-2 transition-all cursor-pointer">
-                <svg id="playIcon" class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-                <svg id="pauseIcon" class="w-4 h-4 hidden" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
-                <span id="playPauseLabel">Play Audio</span>
+        <!-- Player Controls -->
+        <div class="p-4 rounded-2xl panel-surface space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2.5">
+            <div class="flex items-center gap-2">
+              <button id="playToggleBtn" type="button"
+                class="px-5 py-2.5 rounded-xl font-extrabold text-sm text-white bg-indigo-600 hover:bg-indigo-500 shadow-md flex items-center gap-2 transition-all cursor-pointer">
+                <svg id="iconPlay" class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                <svg id="iconPause" class="w-4 h-4 hidden" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+                <span id="playToggleLabel">Play Audio</span>
               </button>
 
-              <button id="stopBtn" type="button" title="Stop & Reset"
-                class="p-2.5 rounded-xl surface-card hover:border-teal-500 transition-colors cursor-pointer">
+              <button id="prevSentenceBtn" type="button" title="Previous Sentence"
+                class="p-2.5 rounded-xl card-surface hover:border-indigo-500 transition-colors cursor-pointer">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="19 20 9 12 19 4 19 20"/><line x1="5" y1="19" x2="5" y2="5"/></svg>
+              </button>
+
+              <button id="nextSentenceBtn" type="button" title="Next Sentence"
+                class="p-2.5 rounded-xl card-surface hover:border-indigo-500 transition-colors cursor-pointer">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" y1="5" x2="19" y2="19"/></svg>
+              </button>
+
+              <button id="stopAudioBtn" type="button" title="Stop & Reset"
+                class="p-2.5 rounded-xl card-surface hover:border-rose-500 transition-colors cursor-pointer">
                 <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>
               </button>
             </div>
 
-            <button id="downloadWavBtn" type="button"
+            <button id="exportWavBtn" type="button"
               class="px-4 py-2.5 rounded-xl font-bold text-xs bg-slate-900 text-white hover:bg-slate-800 flex items-center gap-2 shadow transition-colors cursor-pointer">
-              <svg class="w-4 h-4 text-teal-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <svg class="w-4 h-4 text-indigo-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
               </svg>
-              <span>Download WAV</span>
+              <span>Download Audio</span>
             </button>
           </div>
 
-          <!-- Scrubber / Word Progress -->
           <div class="space-y-1">
-            <input id="wordSeekSlider" type="range" min="0" max="0" value="0" class="w-full accent-teal-600 cursor-pointer" />
+            <input id="progressScrubber" type="range" min="0" max="0" value="0" class="w-full accent-indigo-600 cursor-pointer" />
             <div class="flex items-center justify-between text-[11px] font-semibold opacity-75">
-              <span>Word <span id="currentWordNum">0</span> of <span id="totalWordsNum">0</span></span>
-              <span id="estDurationLabel">Est. Duration: 00:00</span>
+              <span>Word <span id="statCurrentWord">0</span> / <span id="statTotalWords">0</span> • Sentence <span id="statCurrentSentence">0</span> / <span id="statTotalSentences">0</span></span>
+              <span id="statEstDuration">00:00</span>
             </div>
           </div>
         </div>
 
-        <!-- LIVE TELEPROMPTER / WORD-HIGHLIGHTING VIEWPORT -->
+        <!-- Synchronized Word-by-Word Viewport -->
         <div class="space-y-2">
           <div class="flex items-center justify-between text-xs">
-            <span class="font-bold uppercase tracking-wider opacity-75">Synchronized Live Reader (Click any word to jump)</span>
+            <span class="font-bold uppercase tracking-wider opacity-75">Live Synchronized Text (Click any word to start there)</span>
             <label class="inline-flex items-center gap-1.5 font-semibold cursor-pointer">
-              <input id="autoScrollToggle" type="checkbox" checked class="accent-teal-600 rounded" />
+              <input id="autoScrollCheck" type="checkbox" checked class="accent-indigo-600 rounded" />
               <span>Auto-Scroll</span>
             </label>
           </div>
 
-          <div id="readerContainer" class="reader-viewport h-[390px] overflow-y-auto custom-scroll p-5 sm:p-6 rounded-2xl subtle-box text-base sm:text-lg select-text">
-            <div id="emptyReaderPlaceholder" class="h-full flex flex-col items-center justify-center text-center opacity-60 space-y-2">
-              <svg class="w-10 h-10 text-teal-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                <path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+          <div id="teleprompterBox" class="reader-stage h-[410px] overflow-y-auto clean-scroll p-5 sm:p-6 rounded-2xl panel-surface text-base sm:text-lg select-text">
+            <div id="emptyStateBox" class="h-full flex flex-col items-center justify-center text-center opacity-65 space-y-2">
+              <svg class="w-10 h-10 text-indigo-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>
               </svg>
-              <p class="text-sm font-bold">No document loaded yet</p>
-              <p class="text-xs max-w-xs">Upload a PDF, screenshot, image, video, or paste text on the left and click <strong>Generate &amp; Load Audio Reader</strong>.</p>
+              <p class="text-sm font-bold">Your structured document will appear here</p>
+              <p class="text-xs max-w-xs">Upload a PDF, image, screenshot, video, or paste text on the left, then click <strong>Prepare &amp; Load Audio Reader</strong>.</p>
             </div>
-            <div id="wordsRenderArea" class="hidden"></div>
+            <div id="renderedDocumentArea" class="hidden"></div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- RIGHT COLUMN: VOICE, THEME, STYLE & AUDIO EDITING TOOLS (3 COLS) -->
+    <!-- RIGHT COLUMN: LANGUAGES, VOICES, PAUSE TIMING & STUDIO CONTROLS (3 COLS) -->
     <aside class="lg:col-span-3 space-y-5">
-      <!-- Voice, Language & Mode Settings -->
-      <div class="surface-card rounded-2xl p-5 shadow-sm space-y-4">
-        <h3 class="text-sm font-extrabold uppercase tracking-wider opacity-80">Voice &amp; Reading Mode</h3>
+      <!-- Language & Voice Selection -->
+      <div class="card-surface rounded-2xl p-5 shadow-sm space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-extrabold uppercase tracking-wider opacity-80">Voice &amp; Language</h3>
+          <button id="testVoiceBtn" type="button" class="text-xs font-bold text-indigo-600 hover:underline cursor-pointer">Test Voice</button>
+        </div>
 
         <div class="space-y-1.5">
-          <label for="languageSelect" class="text-xs font-bold opacity-75">Language</label>
-          <select id="languageSelect" class="w-full rounded-xl px-3 py-2.5 text-xs font-semibold subtle-box focus:outline-none focus:ring-2 focus:ring-teal-500">
-            <option value="en-IN">English (India)</option>
+          <label for="langSelect" class="text-xs font-bold opacity-75">Language &amp; Accent (20+ Languages)</label>
+          <select id="langSelect" class="w-full rounded-xl px-3 py-2.5 text-xs font-semibold panel-surface focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="en-IN">English (India — Clear Pronunciation)</option>
             <option value="en-US">English (United States)</option>
             <option value="en-GB">English (United Kingdom)</option>
+            <option value="en-AU">English (Australia)</option>
             <option value="hi-IN">Hindi (हिन्दी)</option>
-            <option value="es-ES">Spanish (Español)</option>
+            <option value="bn-IN">Bengali (বাংলা)</option>
+            <option value="ta-IN">Tamil (தமிழ்)</option>
+            <option value="te-IN">Telugu (తెలుగు)</option>
+            <option value="mr-IN">Marathi (मराठी)</option>
+            <option value="gu-IN">Gujarati (ગુજરાતી)</option>
+            <option value="kn-IN">Kannada (ಕನ್ನಡ)</option>
+            <option value="ml-IN">Malayalam (മലയാളം)</option>
+            <option value="pa-IN">Punjabi (ਪੰਜਾਬੀ)</option>
+            <option value="ur-PK">Urdu (اردو)</option>
+            <option value="es-ES">Spanish (Español — Spain)</option>
+            <option value="es-MX">Spanish (Español — Mexico)</option>
             <option value="fr-FR">French (Français)</option>
             <option value="de-DE">German (Deutsch)</option>
+            <option value="it-IT">Italian (Italiano)</option>
+            <option value="pt-BR">Portuguese (Português)</option>
+            <option value="ru-RU">Russian (Русский)</option>
+            <option value="ar-SA">Arabic (العربية)</option>
             <option value="ja-JP">Japanese (日本語)</option>
+            <option value="ko-KR">Korean (한국어)</option>
+            <option value="zh-CN">Chinese Mandarin (中文)</option>
           </select>
         </div>
 
         <div class="space-y-1.5">
-          <label for="voiceSelect" class="text-xs font-bold opacity-75">System / AI Voice</label>
-          <select id="voiceSelect" class="w-full rounded-xl px-3 py-2.5 text-xs font-semibold subtle-box focus:outline-none focus:ring-2 focus:ring-teal-500">
-            <option value="">Default System Voice</option>
+          <label for="voiceDropdown" class="text-xs font-bold opacity-75">Neural / System Voice</label>
+          <select id="voiceDropdown" class="w-full rounded-xl px-3 py-2.5 text-xs font-semibold panel-surface focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="">Auto-Select Best Natural Voice</option>
           </select>
         </div>
 
         <div class="space-y-1.5">
-          <label for="voicePersonaSelect" class="text-xs font-bold opacity-75">Reading Style &amp; Pace</label>
-          <select id="voicePersonaSelect" class="w-full rounded-xl px-3 py-2.5 text-xs font-semibold subtle-box focus:outline-none focus:ring-2 focus:ring-teal-500">
-            <option value="calm">Calm Study Reader (Natural Pauses)</option>
-            <option value="narrator">Audiobook Storyteller</option>
-            <option value="anchor">Clear News Anchor</option>
-            <option value="slow">Slow &amp; Articulated (0.82x)</option>
+          <label for="readingModeSelect" class="text-xs font-bold opacity-75">Reading Style Preset</label>
+          <select id="readingModeSelect" class="w-full rounded-xl px-3 py-2.5 text-xs font-semibold panel-surface focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="natural">Natural Articulated Reader (Recommended)</option>
+            <option value="audiobook">Warm Audiobook Narrator</option>
+            <option value="study">Slow &amp; Clear Study Dictation</option>
+            <option value="news">Crisp Broadcast Presenter</option>
           </select>
         </div>
       </div>
 
-      <!-- Audio Editing Tools -->
-      <div class="surface-card rounded-2xl p-5 shadow-sm space-y-4">
-        <h3 class="text-sm font-extrabold uppercase tracking-wider opacity-80">Audio Editing Studio</h3>
+      <!-- Precision Timing & Audio Controls -->
+      <div class="card-surface rounded-2xl p-5 shadow-sm space-y-4">
+        <h3 class="text-sm font-extrabold uppercase tracking-wider opacity-80">Timing &amp; Pronunciation</h3>
 
         <div class="space-y-1">
           <div class="flex justify-between text-xs font-bold">
             <span>Speaking Speed</span>
-            <span id="speedValueLabel" class="text-teal-600">0.92x</span>
+            <span id="lblSpeed" class="text-indigo-600">0.94x</span>
           </div>
-          <input id="speedRange" type="range" min="0.6" max="1.6" step="0.04" value="0.92" class="w-full accent-teal-600 cursor-pointer" />
+          <input id="rngSpeed" type="range" min="0.60" max="1.60" step="0.02" value="0.94" class="w-full accent-indigo-600 cursor-pointer" />
         </div>
 
         <div class="space-y-1">
           <div class="flex justify-between text-xs font-bold">
-            <span>Vocal Pitch</span>
-            <span id="pitchValueLabel" class="text-teal-600">1.00</span>
+            <span>Voice Pitch</span>
+            <span id="lblPitch" class="text-indigo-600">1.00</span>
           </div>
-          <input id="pitchRange" type="range" min="0.75" max="1.3" step="0.05" value="1.0" class="w-full accent-teal-600 cursor-pointer" />
+          <input id="rngPitch" type="range" min="0.75" max="1.25" step="0.05" value="1.00" class="w-full accent-indigo-600 cursor-pointer" />
         </div>
 
         <div class="space-y-1">
           <div class="flex justify-between text-xs font-bold">
-            <span>Punctuation Pause (ms)</span>
-            <span id="pauseValueLabel" class="text-teal-600">420 ms</span>
+            <span>Complete Sentence Pause</span>
+            <span id="lblSentencePause" class="text-indigo-600">1.20 s</span>
           </div>
-          <input id="pauseRange" type="range" min="150" max="900" step="30" value="420" class="w-full accent-teal-600 cursor-pointer" />
+          <input id="rngSentencePause" type="range" min="0.40" max="2.50" step="0.10" value="1.20" class="w-full accent-indigo-600 cursor-pointer" />
         </div>
 
-        <!-- Trim Range -->
+        <div class="space-y-1">
+          <div class="flex justify-between text-xs font-bold">
+            <span>Full Stop / Clause Pause</span>
+            <span id="lblFullStopPause" class="text-indigo-600">0.80 s</span>
+          </div>
+          <input id="rngFullStopPause" type="range" min="0.20" max="1.80" step="0.10" value="0.80" class="w-full accent-indigo-600 cursor-pointer" />
+        </div>
+
+        <!-- Word Trim Range -->
         <div class="pt-2 border-t border-slate-200/70 space-y-2">
           <div class="flex items-center justify-between text-xs font-bold">
-            <span>Trim Word Range</span>
-            <span id="trimRangeLabel" class="text-teal-600">All Words</span>
+            <span>Trim Playback Range</span>
+            <span id="lblTrimSummary" class="text-indigo-600">All Words</span>
           </div>
           <div class="grid grid-cols-2 gap-2">
             <div>
-              <label class="text-[10px] uppercase opacity-70 font-semibold">Start Word #</label>
-              <input id="trimStartInput" type="number" min="1" value="1" class="w-full rounded-lg px-2.5 py-1.5 text-xs font-bold subtle-box" />
+              <label class="text-[10px] uppercase opacity-70 font-semibold">Start Word</label>
+              <input id="inpTrimStart" type="number" min="1" value="1" class="w-full rounded-lg px-2.5 py-1.5 text-xs font-bold panel-surface" />
             </div>
             <div>
-              <label class="text-[10px] uppercase opacity-70 font-semibold">End Word #</label>
-              <input id="trimEndInput" type="number" min="1" value="1" class="w-full rounded-lg px-2.5 py-1.5 text-xs font-bold subtle-box" />
+              <label class="text-[10px] uppercase opacity-70 font-semibold">End Word</label>
+              <input id="inpTrimEnd" type="number" min="1" value="1" class="w-full rounded-lg px-2.5 py-1.5 text-xs font-bold panel-surface" />
             </div>
           </div>
         </div>
 
-        <label class="flex items-center justify-between p-2.5 rounded-xl subtle-box text-xs font-bold cursor-pointer">
-          <span>Studio Noise Gate &amp; Clarity</span>
-          <input id="noiseGateToggle" type="checkbox" checked class="accent-teal-600 rounded" />
+        <label class="flex items-center justify-between p-2.5 rounded-xl panel-surface text-xs font-bold cursor-pointer">
+          <span>Pronunciation Dictionary Fix</span>
+          <input id="pronunciationFixCheck" type="checkbox" checked class="accent-indigo-600 rounded" />
         </label>
       </div>
 
-      <!-- Reader Theme & Typography -->
-      <div class="surface-card rounded-2xl p-5 shadow-sm space-y-4">
-        <h3 class="text-sm font-extrabold uppercase tracking-wider opacity-80">Theme &amp; Typography</h3>
+      <!-- Theme & Font Style -->
+      <div class="card-surface rounded-2xl p-5 shadow-sm space-y-4">
+        <h3 class="text-sm font-extrabold uppercase tracking-wider opacity-80">Reader Appearance</h3>
 
         <div class="grid grid-cols-3 gap-2">
-          <button type="button" data-theme-btn="light" class="theme-btn py-2 px-2 rounded-xl text-xs font-bold border-2 border-teal-600 bg-white text-slate-900 cursor-pointer">Light</button>
-          <button type="button" data-theme-btn="sepia" class="theme-btn py-2 px-2 rounded-xl text-xs font-bold border border-amber-300 bg-[#fbf8f1] text-stone-900 cursor-pointer">Sepia</button>
-          <button type="button" data-theme-btn="midnight" class="theme-btn py-2 px-2 rounded-xl text-xs font-bold border border-slate-700 bg-slate-900 text-white cursor-pointer">Dark</button>
+          <button type="button" data-theme="light" class="theme-opt py-2 px-2 rounded-xl text-xs font-bold border-2 border-indigo-600 bg-white text-slate-900 cursor-pointer">Clean</button>
+          <button type="button" data-theme="paper" class="theme-opt py-2 px-2 rounded-xl text-xs font-bold border border-amber-300 bg-[#fdfbf7] text-stone-900 cursor-pointer">Paper</button>
+          <button type="button" data-theme="dark" class="theme-opt py-2 px-2 rounded-xl text-xs font-bold border border-slate-700 bg-slate-900 text-white cursor-pointer">Night</button>
         </div>
 
         <div class="grid grid-cols-3 gap-2">
-          <button type="button" data-font-btn="sans" class="font-btn py-2 px-2 rounded-xl text-xs font-bold border-2 border-teal-600 subtle-box cursor-pointer">Sans</button>
-          <button type="button" data-font-btn="serif" class="font-btn py-2 px-2 rounded-xl text-xs font-serif font-bold border border-slate-300 subtle-box cursor-pointer">Serif</button>
-          <button type="button" data-font-btn="mono" class="font-btn py-2 px-2 rounded-xl text-xs font-mono font-bold border border-slate-300 subtle-box cursor-pointer">Mono</button>
+          <button type="button" data-font="sans" class="font-opt py-2 px-2 rounded-xl text-xs font-bold border-2 border-indigo-600 panel-surface cursor-pointer">Sans</button>
+          <button type="button" data-font="serif" class="font-opt py-2 px-2 rounded-xl text-xs font-serif font-bold border border-slate-300 panel-surface cursor-pointer">Book</button>
+          <button type="button" data-font="mono" class="font-opt py-2 px-2 rounded-xl text-xs font-mono font-bold border border-slate-300 panel-surface cursor-pointer">Mono</button>
         </div>
       </div>
     </aside>
   </main>
 
-  <!-- TOAST NOTIFICATION -->
-  <div id="toastBanner" class="fixed bottom-5 right-5 z-50 hidden max-w-sm px-4 py-3 rounded-xl bg-slate-900 text-white text-xs font-semibold shadow-2xl border border-slate-700"></div>
+  <!-- TOAST -->
+  <div id="toastMsg" class="fixed bottom-5 right-5 z-50 hidden max-w-sm px-4 py-3 rounded-xl bg-slate-900 text-white text-xs font-semibold shadow-2xl border border-slate-700"></div>
 
-  <!-- FIREBASE + APPLICATION LOGIC -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import {
@@ -598,354 +626,404 @@
         "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
     }
 
-    // Application State
-    const MONTHLY_LIMIT_SECONDS = 100 * 3600;
+    const MONTHLY_FREE_SECONDS = 100 * 3600;
     const state = {
       user: null,
-      usedSecondsThisMonth: 0,
+      usedSeconds: 0,
       monthKey: new Date().toISOString().slice(0, 7),
       tokens: [],
       sentences: [],
-      activeWordIndex: -1,
+      activeWordIdx: -1,
+      activeSentenceIdx: 0,
       isPlaying: false,
-      isPaused: false,
-      speechTimer: null,
+      pauseTimer: null,
+      wordFallbackTimer: null,
+      keepAliveTimer: null,
       trimStart: 1,
       trimEnd: 1,
       docTitle: "Untitled Document",
-      savedProjects: []
+      library: []
     };
 
-    // DOM Elements
-    const authGateOverlay = document.getElementById("authGateOverlay");
-    const acceptTermsCheckbox = document.getElementById("acceptTermsCheckbox");
-    const googleSignInBtn = document.getElementById("googleSignInBtn");
-    const googleBtnLabel = document.getElementById("googleBtnLabel");
+    // DOM References
+    const authModal = document.getElementById("authModal");
+    const termsCheckbox = document.getElementById("termsCheckbox");
+    const googleLoginBtn = document.getElementById("googleLoginBtn");
+    const googleLoginBtnText = document.getElementById("googleLoginBtnText");
     const authErrorBox = document.getElementById("authErrorBox");
     const authErrorTitle = document.getElementById("authErrorTitle");
-    const authErrorMessage = document.getElementById("authErrorMessage");
-    const domainHelpRow = document.getElementById("domainHelpRow");
-    const currentHostDisplay = document.getElementById("currentHostDisplay");
-    const copyHostBtn = document.getElementById("copyHostBtn");
+    const authErrorText = document.getElementById("authErrorText");
+    const authDomainRow = document.getElementById("authDomainRow");
+    const authHostText = document.getElementById("authHostText");
+    const copyDomainBtn = document.getElementById("copyDomainBtn");
 
-    const userAvatarImg = document.getElementById("userAvatarImg");
-    const userDisplayName = document.getElementById("userDisplayName");
-    const userEmailLabel = document.getElementById("userEmailLabel");
-    const signOutBtn = document.getElementById("signOutBtn");
-    const headerRemainingHours = document.getElementById("headerRemainingHours");
-    const headerQuotaBar = document.getElementById("headerQuotaBar");
+    const navUserAvatar = document.getElementById("navUserAvatar");
+    const navUserName = document.getElementById("navUserName");
+    const navUserEmail = document.getElementById("navUserEmail");
+    const logoutBtn = document.getElementById("logoutBtn");
+    const quotaHoursText = document.getElementById("quotaHoursText");
+    const quotaProgressBar = document.getElementById("quotaProgressBar");
 
-    const dropZone = document.getElementById("dropZone");
-    const fileInput = document.getElementById("fileInput");
-    const extractionStatusBox = document.getElementById("extractionStatusBox");
-    const extractionStatusLabel = document.getElementById("extractionStatusLabel");
-    const extractionPercent = document.getElementById("extractionPercent");
-    const extractionProgressBar = document.getElementById("extractionProgressBar");
-    const rawTextInput = document.getElementById("rawTextInput");
-    const clearInputBtn = document.getElementById("clearInputBtn");
-    const generateAudioBtn = document.getElementById("generateAudioBtn");
-    const savedProjectsList = document.getElementById("savedProjectsList");
-    const projectCountBadge = document.getElementById("projectCountBadge");
+    const uploadDropzone = document.getElementById("uploadDropzone");
+    const mediaFileInput = document.getElementById("mediaFileInput");
+    const ocrProgressBox = document.getElementById("ocrProgressBox");
+    const ocrProgressLabel = document.getElementById("ocrProgressLabel");
+    const ocrProgressPct = document.getElementById("ocrProgressPct");
+    const ocrProgressFill = document.getElementById("ocrProgressFill");
+    const sourceTextarea = document.getElementById("sourceTextarea");
+    const formatCleanBtn = document.getElementById("formatCleanBtn");
+    const clearAllBtn = document.getElementById("clearAllBtn");
+    const loadReaderBtn = document.getElementById("loadReaderBtn");
+    const libraryListContainer = document.getElementById("libraryListContainer");
+    const libraryCountLabel = document.getElementById("libraryCountLabel");
 
-    const activeDocTitle = document.getElementById("activeDocTitle");
-    const equalizerBox = document.getElementById("equalizerBox");
-    const playPauseBtn = document.getElementById("playPauseBtn");
-    const playIcon = document.getElementById("playIcon");
-    const pauseIcon = document.getElementById("pauseIcon");
-    const playPauseLabel = document.getElementById("playPauseLabel");
-    const stopBtn = document.getElementById("stopBtn");
-    const downloadWavBtn = document.getElementById("downloadWavBtn");
-    const wordSeekSlider = document.getElementById("wordSeekSlider");
-    const currentWordNum = document.getElementById("currentWordNum");
-    const totalWordsNum = document.getElementById("totalWordsNum");
-    const estDurationLabel = document.getElementById("estDurationLabel");
-    const autoScrollToggle = document.getElementById("autoScrollToggle");
-    const readerContainer = document.getElementById("readerContainer");
-    const emptyReaderPlaceholder = document.getElementById("emptyReaderPlaceholder");
-    const wordsRenderArea = document.getElementById("wordsRenderArea");
+    const readerDocTitle = document.getElementById("readerDocTitle");
+    const waveVisualizer = document.getElementById("waveVisualizer");
+    const playToggleBtn = document.getElementById("playToggleBtn");
+    const iconPlay = document.getElementById("iconPlay");
+    const iconPause = document.getElementById("iconPause");
+    const playToggleLabel = document.getElementById("playToggleLabel");
+    const prevSentenceBtn = document.getElementById("prevSentenceBtn");
+    const nextSentenceBtn = document.getElementById("nextSentenceBtn");
+    const stopAudioBtn = document.getElementById("stopAudioBtn");
+    const exportWavBtn = document.getElementById("exportWavBtn");
+    const progressScrubber = document.getElementById("progressScrubber");
+    const statCurrentWord = document.getElementById("statCurrentWord");
+    const statTotalWords = document.getElementById("statTotalWords");
+    const statCurrentSentence = document.getElementById("statCurrentSentence");
+    const statTotalSentences = document.getElementById("statTotalSentences");
+    const statEstDuration = document.getElementById("statEstDuration");
+    const autoScrollCheck = document.getElementById("autoScrollCheck");
+    const teleprompterBox = document.getElementById("teleprompterBox");
+    const emptyStateBox = document.getElementById("emptyStateBox");
+    const renderedDocumentArea = document.getElementById("renderedDocumentArea");
 
-    const languageSelect = document.getElementById("languageSelect");
-    const voiceSelect = document.getElementById("voiceSelect");
-    const voicePersonaSelect = document.getElementById("voicePersonaSelect");
-    const speedRange = document.getElementById("speedRange");
-    const speedValueLabel = document.getElementById("speedValueLabel");
-    const pitchRange = document.getElementById("pitchRange");
-    const pitchValueLabel = document.getElementById("pitchValueLabel");
-    const pauseRange = document.getElementById("pauseRange");
-    const pauseValueLabel = document.getElementById("pauseValueLabel");
-    const trimStartInput = document.getElementById("trimStartInput");
-    const trimEndInput = document.getElementById("trimEndInput");
-    const trimRangeLabel = document.getElementById("trimRangeLabel");
-    const toastBanner = document.getElementById("toastBanner");
+    const langSelect = document.getElementById("langSelect");
+    const voiceDropdown = document.getElementById("voiceDropdown");
+    const readingModeSelect = document.getElementById("readingModeSelect");
+    const testVoiceBtn = document.getElementById("testVoiceBtn");
+    const rngSpeed = document.getElementById("rngSpeed");
+    const lblSpeed = document.getElementById("lblSpeed");
+    const rngPitch = document.getElementById("rngPitch");
+    const lblPitch = document.getElementById("lblPitch");
+    const rngSentencePause = document.getElementById("rngSentencePause");
+    const lblSentencePause = document.getElementById("lblSentencePause");
+    const rngFullStopPause = document.getElementById("rngFullStopPause");
+    const lblFullStopPause = document.getElementById("lblFullStopPause");
+    const inpTrimStart = document.getElementById("inpTrimStart");
+    const inpTrimEnd = document.getElementById("inpTrimEnd");
+    const lblTrimSummary = document.getElementById("lblTrimSummary");
+    const pronunciationFixCheck = document.getElementById("pronunciationFixCheck");
+    const toastMsg = document.getElementById("toastMsg");
 
-    function showToast(msg) {
-      toastBanner.textContent = msg;
-      toastBanner.classList.remove("hidden");
-      clearTimeout(toastBanner._timer);
-      toastBanner._timer = setTimeout(() => toastBanner.classList.add("hidden"), 3600);
+    function notify(message) {
+      toastMsg.textContent = message;
+      toastMsg.classList.remove("hidden");
+      clearTimeout(toastMsg._tid);
+      toastMsg._tid = setTimeout(() => toastMsg.classList.add("hidden"), 3500);
     }
 
-    // 1. Terms Checkbox & Google Sign-In Flow
-    acceptTermsCheckbox.addEventListener("change", () => {
-      googleSignInBtn.disabled = !acceptTermsCheckbox.checked;
-      if (acceptTermsCheckbox.checked) {
-        localStorage.setItem("zyclolix_terms_accepted", "true");
-      }
+    // 1. Terms & Google Sign-In
+    termsCheckbox.addEventListener("change", () => {
+      googleLoginBtn.disabled = !termsCheckbox.checked;
+      if (termsCheckbox.checked) localStorage.setItem("zyclolix_terms_ok", "1");
     });
 
-    if (localStorage.getItem("zyclolix_terms_accepted") === "true") {
-      acceptTermsCheckbox.checked = true;
-      googleSignInBtn.disabled = false;
+    if (localStorage.getItem("zyclolix_terms_ok") === "1") {
+      termsCheckbox.checked = true;
+      googleLoginBtn.disabled = false;
     }
 
-    copyHostBtn.addEventListener("click", () => {
+    copyDomainBtn.addEventListener("click", () => {
       navigator.clipboard.writeText(window.location.hostname);
-      copyHostBtn.textContent = "Copied!";
-      setTimeout(() => (copyHostBtn.textContent = "Copy Domain"), 2000);
+      copyDomainBtn.textContent = "Copied!";
+      setTimeout(() => (copyDomainBtn.textContent = "Copy Domain"), 2000);
     });
 
-    function displayAuthError(err) {
+    function showAuthError(err) {
       authErrorBox.classList.remove("hidden");
-      domainHelpRow.classList.add("hidden");
+      authDomainRow.classList.add("hidden");
       const code = err?.code || "";
       if (code === "auth/unauthorized-domain") {
-        authErrorTitle.textContent = "Domain Not Whitelisted in Firebase";
-        authErrorMessage.textContent =
-          "Add this domain to Firebase Console -> Authentication -> Settings -> Authorized domains, then click Continue with Google again:";
-        currentHostDisplay.textContent = window.location.hostname || window.location.origin;
-        domainHelpRow.classList.remove("hidden");
+        authErrorTitle.textContent = "Authorize This Domain in Firebase";
+        authErrorText.textContent =
+          "Open Firebase Console -> Authentication -> Settings -> Authorized domains and add this exact domain:";
+        authHostText.textContent = window.location.hostname || window.location.origin;
+        authDomainRow.classList.remove("hidden");
       } else if (code === "auth/popup-blocked") {
-        authErrorTitle.textContent = "Popup Blocked — Redirecting...";
-        authErrorMessage.textContent = "Your browser blocked the sign-in popup. Switching to full-page Google Sign-In...";
+        authErrorTitle.textContent = "Redirecting to Google Sign-In...";
+        authErrorText.textContent = "Popup was blocked by your browser. Switching to full-page sign-in...";
         signInWithRedirect(auth, googleProvider).catch(() => {});
-      } else if (code === "auth/popup-closed-by-user") {
-        authErrorTitle.textContent = "Sign-In Cancelled";
-        authErrorMessage.textContent = "You closed the Google account picker before completing sign-in. Click Continue with Google to try again.";
       } else {
-        authErrorTitle.textContent = "Google Sign-In Error";
-        authErrorMessage.textContent = err?.message || "Please verify your internet connection and try again.";
+        authErrorTitle.textContent = "Google Sign-In Notice";
+        authErrorText.textContent = err?.message || "Please try clicking Continue with Google again.";
       }
     }
 
-    googleSignInBtn.addEventListener("click", async () => {
-      if (!acceptTermsCheckbox.checked) return;
+    googleLoginBtn.addEventListener("click", async () => {
+      if (!termsCheckbox.checked) return;
       authErrorBox.classList.add("hidden");
-      googleSignInBtn.disabled = true;
-      googleBtnLabel.textContent = "Connecting to Google...";
+      googleLoginBtn.disabled = true;
+      googleLoginBtnText.textContent = "Signing in...";
       try {
         await signInWithPopup(auth, googleProvider);
       } catch (err) {
-        displayAuthError(err);
+        showAuthError(err);
       } finally {
-        googleSignInBtn.disabled = !acceptTermsCheckbox.checked;
-        googleBtnLabel.textContent = "Continue with Google";
+        googleLoginBtn.disabled = !termsCheckbox.checked;
+        googleLoginBtnText.textContent = "Continue with Google";
       }
     });
 
     getRedirectResult(auth).catch((err) => {
-      if (err) displayAuthError(err);
+      if (err) showAuthError(err);
     });
 
-    signOutBtn.addEventListener("click", async () => {
-      stopPlayback();
+    logoutBtn.addEventListener("click", async () => {
+      stopAllAudio();
       await signOut(auth);
-      showToast("Signed out safely.");
+      notify("Signed out.");
     });
 
     onAuthStateChanged(auth, async (user) => {
       state.user = user;
       if (user) {
-        authGateOverlay.classList.add("hidden");
-        userDisplayName.textContent = user.displayName || "Zyclolix User";
-        userEmailLabel.textContent = user.email || "";
-        if (user.photoURL) {
-          userAvatarImg.src = user.photoURL;
-        }
-        await syncUserDatabase(user);
-        showToast(`Welcome, ${user.displayName || user.email}!`);
+        authModal.classList.add("hidden");
+        navUserName.textContent = user.displayName || "Zyclolix User";
+        navUserEmail.textContent = user.email || "";
+        if (user.photoURL) navUserAvatar.src = user.photoURL;
+        await loadUserQuotaAndLibrary(user);
       } else {
-        authGateOverlay.classList.remove("hidden");
-        userDisplayName.textContent = "Not Signed In";
-        userEmailLabel.textContent = "Sign in required";
+        authModal.classList.remove("hidden");
+        navUserName.textContent = "Guest";
+        navUserEmail.textContent = "Sign in required";
       }
     });
 
-    async function syncUserDatabase(user) {
+    async function loadUserQuotaAndLibrary(user) {
       const currentMonth = new Date().toISOString().slice(0, 7);
       state.monthKey = currentMonth;
       const userRef = ref(db, `users/${user.uid}`);
       try {
         const snap = await get(userRef);
         if (snap.exists()) {
-          const data = snap.val();
-          if (data.monthKey === currentMonth) {
-            state.usedSecondsThisMonth = Number(data.usedSeconds || 0);
-          } else {
-            state.usedSecondsThisMonth = 0;
+          const val = snap.val();
+          state.usedSeconds = val.monthKey === currentMonth ? Number(val.usedSeconds || 0) : 0;
+          if (val.monthKey !== currentMonth) {
             await update(userRef, { monthKey: currentMonth, usedSeconds: 0 });
           }
-          if (Array.isArray(data.projects)) {
-            state.savedProjects = data.projects;
-          }
+          if (Array.isArray(val.library)) state.library = val.library;
         } else {
-          state.usedSecondsThisMonth = 0;
+          state.usedSeconds = 0;
           await set(userRef, {
             email: user.email || "",
             name: user.displayName || "",
-            termsAcceptedAt: new Date().toISOString(),
             monthKey: currentMonth,
             usedSeconds: 0,
-            projects: []
+            library: []
           });
         }
       } catch (_) {
-        const localSaved = JSON.parse(localStorage.getItem(`zyclolix_quota_${user.uid}`) || "{}");
-        state.usedSecondsThisMonth = localSaved.monthKey === currentMonth ? (localSaved.usedSeconds || 0) : 0;
+        const cached = JSON.parse(localStorage.getItem(`zyclolix_u_${user.uid}`) || "{}");
+        state.usedSeconds = cached.monthKey === currentMonth ? (cached.usedSeconds || 0) : 0;
+        if (Array.isArray(cached.library)) state.library = cached.library;
       }
-      updateQuotaUI();
-      renderSavedProjects();
+      refreshQuotaDisplay();
+      renderLibraryList();
     }
 
-    async function recordUsageSeconds(seconds) {
-      if (!state.user || seconds <= 0) return;
-      state.usedSecondsThisMonth = Math.min(MONTHLY_LIMIT_SECONDS, state.usedSecondsThisMonth + seconds);
-      updateQuotaUI();
-      const payload = {
+    async function addUsedSeconds(sec) {
+      if (!state.user || sec <= 0) return;
+      state.usedSeconds = Math.min(MONTHLY_FREE_SECONDS, state.usedSeconds + sec);
+      refreshQuotaDisplay();
+      const data = {
         monthKey: state.monthKey,
-        usedSeconds: Math.round(state.usedSecondsThisMonth),
-        projects: state.savedProjects.slice(0, 12)
+        usedSeconds: Math.round(state.usedSeconds),
+        library: state.library.slice(0, 12)
       };
-      localStorage.setItem(`zyclolix_quota_${state.user.uid}`, JSON.stringify(payload));
+      localStorage.setItem(`zyclolix_u_${state.user.uid}`, JSON.stringify(data));
       try {
-        await update(ref(db, `users/${state.user.uid}`), payload);
+        await update(ref(db, `users/${state.user.uid}`), data);
       } catch (_) {}
     }
 
-    function updateQuotaUI() {
-      const remainingSeconds = Math.max(0, MONTHLY_LIMIT_SECONDS - state.usedSecondsThisMonth);
-      const remainingHours = (remainingSeconds / 3600).toFixed(2);
-      const pct = Math.max(0, Math.min(100, (remainingSeconds / MONTHLY_LIMIT_SECONDS) * 100));
-      headerRemainingHours.textContent = remainingHours;
-      headerQuotaBar.style.width = `${pct}%`;
+    function refreshQuotaDisplay() {
+      const remSec = Math.max(0, MONTHLY_FREE_SECONDS - state.usedSeconds);
+      quotaHoursText.textContent = (remSec / 3600).toFixed(2);
+      quotaProgressBar.style.width = `${Math.max(0, Math.min(100, (remSec / MONTHLY_FREE_SECONDS) * 100))}%`;
     }
 
-    // 2. Smart Text & OCR Spacing Cleaner (Fixes "b o o k o n e" -> "book one")
-    function normalizeExtractedText(raw) {
-      if (!raw) return "";
-      let text = raw
+    // 2. Proper Word & Sentence Structuring Engine
+    // Prevents merged words AND fixes spaced-out OCR letters ("b o o k o n e" -> "book one")
+    function structureAndCleanText(rawInput) {
+      if (!rawInput) return "";
+      let text = String(rawInput)
         .replace(/\r\n/g, "\n")
+        .replace(/[\u200B-\u200D\uFEFF]/g, "")
+        // Rejoin hyphenated line breaks from PDFs (e.g. "adven-\nture" -> "adventure")
+        .replace(/([A-Za-z])-\s*\n\s*([A-Za-z])/g, "$1$2")
+        // Convert single newlines inside paragraphs into clean spaces, keep paragraph breaks
+        .replace(/([^\n])\n([^\n])/g, "$1 $2")
         .replace(/[ \t]+/g, " ")
-        .replace(/\n{3,}/g, "\n\n")
         .trim();
 
-      // Collapse runs of 3+ single isolated letters separated by spaces into cohesive words
-      text = text.replace(/\b(?:[A-Za-z]\s+){2,}[A-Za-z]\b/g, (match) => {
-        return match.replace(/\s+/g, "");
-      });
+      // Fix spaced-out single letters from OCR ("b o o k" -> "book") while keeping real single-letter words ("a", "I")
+      text = text.replace(/\b(?:[A-Za-z]\s+){2,}[A-Za-z]\b/g, (seq) => seq.replace(/\s+/g, ""));
 
-      // Fix spacing before punctuation
-      text = text.replace(/\s+([,.;:!?])/g, "$1");
-      // Ensure space after punctuation when followed by a letter
-      text = text.replace(/([,.;:!?])([A-Za-z0-9])/g, "$1 $2");
-      return text;
+      // Split camelCase / accidentally joined words where lowercase meets Uppercase ("bookOneAdventure" -> "book One Adventure")
+      text = text.replace(/([a-z])([A-Z])/g, "$1 $2");
+
+      // Split letters glued to numbers ("Chapter1" -> "Chapter 1", "100hours" -> "100 hours")
+      text = text.replace(/([A-Za-z])(\d)/g, "$1 $2").replace(/(\d)([A-Za-z])/g, "$1 $2");
+
+      // Remove spaces before punctuation, enforce single space after punctuation
+      text = text
+        .replace(/\s+([.,!?;:])/g, "$1")
+        .replace(/([.,!?;:])([A-Za-z0-9"“‘(])/g, "$1 $2");
+
+      // Ensure every paragraph ends with proper terminal punctuation so sentence pauses trigger reliably
+      const paragraphs = text
+        .split(/\n{2,}/)
+        .map((p) => p.trim())
+        .filter(Boolean)
+        .map((p) => {
+          // Capitalize first letter of sentences
+          let formatted = p.replace(/(^|[.!?]\s+)([a-z])/g, (_, prefix, ch) => prefix + ch.toUpperCase());
+          if (!/[.!?]["')\]]*$/.test(formatted)) {
+            formatted += ".";
+          }
+          return formatted;
+        });
+
+      return paragraphs.join("\n\n");
     }
 
-    // 3. Multi-Format Ingestion (PDF, Image/Screenshot OCR, Video Frame OCR + Metadata, Plain Text)
-    dropZone.addEventListener("click", () => fileInput.click());
-    dropZone.addEventListener("dragover", (e) => {
-      e.preventDefault();
-      dropZone.classList.add("border-teal-500", "bg-teal-500/5");
-    });
-    dropZone.addEventListener("dragleave", () => {
-      dropZone.classList.remove("border-teal-500", "bg-teal-500/5");
-    });
-    dropZone.addEventListener("drop", (e) => {
-      e.preventDefault();
-      dropZone.classList.remove("border-teal-500", "bg-teal-500/5");
-      if (e.dataTransfer?.files?.[0]) {
-        handleUploadedFile(e.dataTransfer.files[0]);
-      }
-    });
-    fileInput.addEventListener("change", (e) => {
-      if (e.target.files?.[0]) {
-        handleUploadedFile(e.target.files[0]);
-      }
-    });
-
-    function setExtractionProgress(label, pct) {
-      extractionStatusBox.classList.remove("hidden");
-      extractionStatusLabel.textContent = label;
-      extractionPercent.textContent = `${Math.round(pct)}%`;
-      extractionProgressBar.style.width = `${Math.round(pct)}%`;
+    // Enhances pronunciation for TTS speech synthesis without altering displayed text
+    function prepareSpeechPronunciation(text) {
+      if (!pronunciationFixCheck.checked) return text;
+      return text
+        .replace(/\bMr\./g, "Mister")
+        .replace(/\bMrs\./g, "Missus")
+        .replace(/\bMs\./g, "Miss")
+        .replace(/\bDr\./g, "Doctor")
+        .replace(/\bProf\./g, "Professor")
+        .replace(/\bSt\./g, "Saint")
+        .replace(/\bvs\./gi, "versus")
+        .replace(/\betc\./gi, "et cetera")
+        .replace(/\be\.g\./gi, "for example")
+        .replace(/\bi\.e\./gi, "that is")
+        .replace(/&/g, " and ")
+        .replace(/%/g, " percent ")
+        .replace(/\s+/g, " ")
+        .trim();
     }
 
-    async function handleUploadedFile(file) {
-      stopPlayback();
-      state.docTitle = file.name.replace(/\.[^/.]+$/, "");
+    // 3. File Upload (PDF, Image OCR, Video Frame OCR, Text)
+    uploadDropzone.addEventListener("click", () => mediaFileInput.click());
+    uploadDropzone.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      uploadDropzone.classList.add("border-indigo-500", "bg-indigo-500/5");
+    });
+    uploadDropzone.addEventListener("dragleave", () => {
+      uploadDropzone.classList.remove("border-indigo-500", "bg-indigo-500/5");
+    });
+    uploadDropzone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      uploadDropzone.classList.remove("border-indigo-500", "bg-indigo-500/5");
+      if (e.dataTransfer?.files?.[0]) processFile(e.dataTransfer.files[0]);
+    });
+    mediaFileInput.addEventListener("change", (e) => {
+      if (e.target.files?.[0]) processFile(e.target.files[0]);
+    });
+
+    function setOcrProgress(label, pct) {
+      ocrProgressBox.classList.remove("hidden");
+      ocrProgressLabel.textContent = label;
+      ocrProgressPct.textContent = `${Math.round(pct)}%`;
+      ocrProgressFill.style.width = `${Math.round(pct)}%`;
+    }
+
+    async function processFile(file) {
+      stopAllAudio();
+      const cleanName = file.name.replace(/\.[^/.]+$/, "");
       const ext = file.name.split(".").pop().toLowerCase();
 
       try {
         let extracted = "";
         if (file.type === "application/pdf" || ext === "pdf") {
-          setExtractionProgress("Reading PDF pages...", 15);
-          extracted = await extractTextFromPDF(file);
+          setOcrProgress("Reading PDF pages...", 10);
+          extracted = await parsePdfFile(file);
         } else if (file.type.startsWith("image/") || ["png", "jpg", "jpeg", "webp", "bmp"].includes(ext)) {
-          setExtractionProgress("Scanning image text (OCR)...", 20);
-          extracted = await extractTextFromImage(file);
+          setOcrProgress("Scanning image text (OCR)...", 15);
+          extracted = await parseImageFile(file);
         } else if (file.type.startsWith("video/") || ["mp4", "webm", "mov", "mkv"].includes(ext)) {
-          setExtractionProgress("Capturing video frames & OCR...", 20);
-          extracted = await extractTextFromVideo(file);
+          setOcrProgress("Extracting video frames...", 15);
+          extracted = await parseVideoFile(file);
         } else {
-          setExtractionProgress("Reading document text...", 50);
+          setOcrProgress("Reading text document...", 50);
           extracted = await file.text();
-          setExtractionProgress("Complete", 100);
+          setOcrProgress("Done", 100);
         }
 
-        const cleaned = normalizeExtractedText(extracted);
-        if (!cleaned) {
-          showToast("No readable text detected in this file. Try a clearer image or paste text.");
-          extractionStatusBox.classList.add("hidden");
+        const structured = structureAndCleanText(extracted);
+        if (!structured) {
+          ocrProgressBox.classList.add("hidden");
+          notify("No readable words found in this file.");
           return;
         }
 
-        rawTextInput.value = cleaned;
-        buildReaderDocument(cleaned, state.docTitle);
-        setTimeout(() => extractionStatusBox.classList.add("hidden"), 1200);
-        showToast(`Loaded "${state.docTitle}" — ready to play!`);
+        sourceTextarea.value = structured;
+        renderStructuredReader(structured, cleanName);
+        setTimeout(() => ocrProgressBox.classList.add("hidden"), 1000);
+        notify(`Loaded "${cleanName}" — press Play Audio to listen.`);
       } catch (err) {
-        extractionStatusBox.classList.add("hidden");
-        showToast("Error reading file: " + (err?.message || "Unsupported format"));
+        ocrProgressBox.classList.add("hidden");
+        notify("Could not read file: " + (err?.message || "Invalid file"));
       }
     }
 
-    async function extractTextFromPDF(file) {
-      const buffer = await file.arrayBuffer();
-      const pdf = await window.pdfjsLib.getDocument({ data: buffer }).promise;
-      let fullText = "";
-      for (let i = 1; i <= pdf.numPages; i++) {
-        setExtractionProgress(`Extracting PDF page ${i} of ${pdf.numPages}...`, (i / pdf.numPages) * 95);
-        const page = await pdf.getPage(i);
+    async function parsePdfFile(file) {
+      const buf = await file.arrayBuffer();
+      const pdf = await window.pdfjsLib.getDocument({ data: buf }).promise;
+      let combined = "";
+      for (let p = 1; p <= pdf.numPages; p++) {
+        setOcrProgress(`Extracting PDF page ${p} of ${pdf.numPages}...`, (p / pdf.numPages) * 95);
+        const page = await pdf.getPage(p);
         const content = await page.getTextContent();
-        const pageStr = content.items.map((item) => item.str).join(" ");
-        fullText += pageStr + "\n\n";
+        // Join PDF text items with explicit spaces so words never merge together
+        let lineText = "";
+        let lastY = null;
+        for (const item of content.items) {
+          const str = item.str || "";
+          if (!str.trim()) continue;
+          const y = item.transform ? item.transform[5] : null;
+          if (lastY !== null && y !== null && Math.abs(y - lastY) > 14) {
+            lineText += "\n\n";
+          } else if (lineText && !lineText.endsWith(" ") && !lineText.endsWith("\n")) {
+            lineText += " ";
+          }
+          lineText += str.trim();
+          lastY = y;
+        }
+        combined += lineText + "\n\n";
       }
-      setExtractionProgress("PDF extraction complete", 100);
-      return fullText;
+      setOcrProgress("PDF ready", 100);
+      return combined;
     }
 
-    async function extractTextFromImage(imageSource) {
-      const result = await window.Tesseract.recognize(imageSource, "eng", {
+    async function parseImageFile(imgSource) {
+      const res = await window.Tesseract.recognize(imgSource, "eng", {
         logger: (m) => {
           if (m.status === "recognizing text") {
-            setExtractionProgress("Recognizing text in image...", 25 + m.progress * 70);
+            setOcrProgress("Recognizing words in image...", 20 + m.progress * 75);
           }
         }
       });
-      setExtractionProgress("OCR complete", 100);
-      return result.data.text || "";
+      setOcrProgress("Image OCR complete", 100);
+      return res.data.text || "";
     }
 
-    async function extractTextFromVideo(file) {
+    async function parseVideoFile(file) {
       return new Promise((resolve, reject) => {
         const video = document.createElement("video");
         video.preload = "metadata";
@@ -958,508 +1036,614 @@
             canvas.width = Math.min(1280, video.videoWidth || 640);
             canvas.height = Math.min(720, video.videoHeight || 360);
             const ctx = canvas.getContext("2d");
-            const duration = Math.max(1, video.duration || 1);
-            const samplePoints = [0.15, 0.5, 0.85].map((r) => Math.min(duration - 0.1, duration * r));
-            let collected = [];
+            const dur = Math.max(1, video.duration || 1);
+            const stamps = [0.15, 0.5, 0.85].map((f) => Math.min(dur - 0.1, dur * f));
+            const lines = [];
 
-            for (let i = 0; i < samplePoints.length; i++) {
-              setExtractionProgress(`Scanning video frame ${i + 1} of 3...`, 20 + i * 25);
-              await new Promise((res) => {
-                video.currentTime = samplePoints[i];
-                video.onseeked = () => res();
+            for (let i = 0; i < stamps.length; i++) {
+              setOcrProgress(`Scanning video frame ${i + 1} of 3...`, 20 + i * 25);
+              await new Promise((r) => {
+                video.currentTime = stamps[i];
+                video.onseeked = () => r();
               });
               ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-              const ocrRes = await window.Tesseract.recognize(canvas, "eng");
-              const frameText = (ocrRes.data.text || "").trim();
-              if (frameText && !collected.includes(frameText)) {
-                collected.push(frameText);
-              }
+              const ocr = await window.Tesseract.recognize(canvas, "eng");
+              const txt = (ocr.data.text || "").trim();
+              if (txt && !lines.includes(txt)) lines.push(txt);
             }
             URL.revokeObjectURL(video.src);
-            setExtractionProgress("Video scan complete", 100);
-            resolve(collected.join("\n\n"));
+            setOcrProgress("Video scan complete", 100);
+            resolve(lines.join("\n\n"));
           } catch (e) {
             reject(e);
           }
         };
-        video.onerror = () => reject(new Error("Could not decode video file."));
+        video.onerror = () => reject(new Error("Unable to decode video."));
       });
     }
 
-    // 4. Tokenize Paragraphs & Build Interactive Word Highlighting Viewport
-    generateAudioBtn.addEventListener("click", () => {
-      const cleaned = normalizeExtractedText(rawTextInput.value);
+    // 4. Build Structured Sentences & Word Tokens
+    formatCleanBtn.addEventListener("click", () => {
+      const cleaned = structureAndCleanText(sourceTextarea.value);
+      sourceTextarea.value = cleaned;
+      notify("Spacing, punctuation, and sentence structure cleaned.");
+    });
+
+    loadReaderBtn.addEventListener("click", () => {
+      const cleaned = structureAndCleanText(sourceTextarea.value);
       if (!cleaned) {
-        showToast("Please upload a file or enter text first.");
+        notify("Please upload a file or enter text first.");
         return;
       }
-      rawTextInput.value = cleaned;
-      buildReaderDocument(cleaned, state.docTitle || "Custom Text Session");
-      showToast("Audio reader generated and ready!");
+      sourceTextarea.value = cleaned;
+      renderStructuredReader(cleaned, state.docTitle || "Reading Session");
+      notify("Document structured and loaded into reader.");
     });
 
-    clearInputBtn.addEventListener("click", () => {
-      stopPlayback();
-      rawTextInput.value = "";
+    clearAllBtn.addEventListener("click", () => {
+      stopAllAudio();
+      sourceTextarea.value = "";
       state.tokens = [];
       state.sentences = [];
-      wordsRenderArea.innerHTML = "";
-      wordsRenderArea.classList.add("hidden");
-      emptyReaderPlaceholder.classList.remove("hidden");
-      activeDocTitle.textContent = "Ready to Read Your Content";
-      wordSeekSlider.max = 0;
-      wordSeekSlider.value = 0;
-      currentWordNum.textContent = "0";
-      totalWordsNum.textContent = "0";
-      estDurationLabel.textContent = "Est. Duration: 00:00";
+      state.activeWordIdx = -1;
+      state.activeSentenceIdx = 0;
+      renderedDocumentArea.innerHTML = "";
+      renderedDocumentArea.classList.add("hidden");
+      emptyStateBox.classList.remove("hidden");
+      readerDocTitle.textContent = "Ready to Read Your Document";
+      progressScrubber.max = 0;
+      progressScrubber.value = 0;
+      statCurrentWord.textContent = "0";
+      statTotalWords.textContent = "0";
+      statCurrentSentence.textContent = "0";
+      statTotalSentences.textContent = "0";
+      statEstDuration.textContent = "00:00";
     });
 
-    function buildReaderDocument(text, title) {
-      stopPlayback();
+    function renderStructuredReader(structuredText, title) {
+      stopAllAudio();
       state.docTitle = title;
-      activeDocTitle.textContent = title;
+      readerDocTitle.textContent = title;
+      renderedDocumentArea.innerHTML = "";
 
-      // Split into paragraphs, then words, keeping punctuation attached to words
-      const paragraphs = text.split(/\n+/).filter((p) => p.trim().length > 0);
       const tokens = [];
-      wordsRenderArea.innerHTML = "";
+      const sentences = [];
+      const paragraphs = structuredText.split(/\n{2,}/).filter((p) => p.trim().length > 0);
 
-      paragraphs.forEach((para, pIdx) => {
+      paragraphs.forEach((paraText, pIdx) => {
         const pEl = document.createElement("p");
-        pEl.className = "mb-5";
-        const words = para.trim().split(/\s+/);
-        words.forEach((wordStr) => {
-          const idx = tokens.length;
-          const span = document.createElement("span");
-          span.className = "word-token";
-          span.textContent = wordStr;
-          span.dataset.index = idx;
-          span.addEventListener("click", () => {
-            jumpToWord(idx, true);
-          });
-          pEl.appendChild(span);
-          pEl.appendChild(document.createTextNode(" "));
+        pEl.className = "reader-paragraph";
 
-          tokens.push({
-            index: idx,
-            text: wordStr,
+        // Split paragraph into complete sentences ending with . ! ?
+        const rawSentences = paraText.match(/[^.!?]+[.!?]+["')\]]*|[^.!?]+$/g) || [paraText];
+
+        rawSentences.forEach((rawSent) => {
+          const cleanSent = rawSent.trim();
+          if (!cleanSent) return;
+
+          const sentWords = cleanSent.split(/\s+/).filter(Boolean);
+          const sentenceIndex = sentences.length;
+          const sentenceTokenIndices = [];
+
+          sentWords.forEach((wordStr, wPos) => {
+            const tokenIndex = tokens.length;
+            const span = document.createElement("span");
+            span.className = "word-chip";
+            span.textContent = wordStr;
+            span.dataset.wordIdx = String(tokenIndex);
+            span.addEventListener("click", () => {
+              jumpToWord(tokenIndex, true);
+            });
+
+            pEl.appendChild(span);
+            pEl.appendChild(document.createTextNode(" "));
+
+            const hasFullStop = /\.(?:["')\]]*)$/.test(wordStr);
+            const hasEndPunct = /[.!?](?:["')\]]*)$/.test(wordStr);
+
+            tokens.push({
+              index: tokenIndex,
+              sentenceIndex,
+              wordInSentence: wPos,
+              text: wordStr,
+              el: span,
+              hasFullStop,
+              hasEndPunct
+            });
+            sentenceTokenIndices.push(tokenIndex);
+          });
+
+          sentences.push({
+            index: sentenceIndex,
             paragraphIndex: pIdx,
-            el: span,
-            endsSentence: /[.!?]["')\]]*$/.test(wordStr),
-            hasCommaPause: /[,;:]["')\]]*$/.test(wordStr)
+            text: sentWords.join(" "),
+            tokenIndices: sentenceTokenIndices,
+            endsWithFullStop: /\.(?:["')\]]*)$/.test(sentWords[sentWords.length - 1] || "")
           });
         });
-        wordsRenderArea.appendChild(pEl);
+
+        renderedDocumentArea.appendChild(pEl);
       });
 
       state.tokens = tokens;
+      state.sentences = sentences;
+      state.activeWordIdx = tokens.length ? 0 : -1;
+      state.activeSentenceIdx = 0;
+
       state.trimStart = 1;
       state.trimEnd = Math.max(1, tokens.length);
-      trimStartInput.min = 1;
-      trimStartInput.max = Math.max(1, tokens.length);
-      trimStartInput.value = 1;
-      trimEndInput.min = 1;
-      trimEndInput.max = Math.max(1, tokens.length);
-      trimEndInput.value = Math.max(1, tokens.length);
-      updateTrimStyling();
+      inpTrimStart.min = 1;
+      inpTrimStart.max = Math.max(1, tokens.length);
+      inpTrimStart.value = 1;
+      inpTrimEnd.min = 1;
+      inpTrimEnd.max = Math.max(1, tokens.length);
+      inpTrimEnd.value = Math.max(1, tokens.length);
+      applyTrimRange();
 
-      emptyReaderPlaceholder.classList.add("hidden");
-      wordsRenderArea.classList.remove("hidden");
+      emptyStateBox.classList.add("hidden");
+      renderedDocumentArea.classList.remove("hidden");
 
-      wordSeekSlider.max = Math.max(0, tokens.length - 1);
-      wordSeekSlider.value = 0;
-      currentWordNum.textContent = tokens.length ? "1" : "0";
-      totalWordsNum.textContent = String(tokens.length);
+      progressScrubber.max = Math.max(0, tokens.length - 1);
+      progressScrubber.value = 0;
+      statCurrentWord.textContent = tokens.length ? "1" : "0";
+      statTotalWords.textContent = String(tokens.length);
+      statCurrentSentence.textContent = sentences.length ? "1" : "0";
+      statTotalSentences.textContent = String(sentences.length);
 
-      const estSec = Math.ceil((tokens.length / 2.3) / parseFloat(speedRange.value));
-      estDurationLabel.textContent = `Est. Duration: ${formatTime(estSec)}`;
+      const speed = parseFloat(rngSpeed.value) || 0.94;
+      const pauseSec = parseFloat(rngSentencePause.value) || 1.2;
+      const totalEstSec = Math.ceil((tokens.length / 2.2) / speed + sentences.length * pauseSec);
+      statEstDuration.textContent = formatMMSS(totalEstSec);
 
-      // Save session metadata
       if (state.user) {
-        const entry = {
+        const item = {
           title,
-          preview: text.slice(0, 90),
-          fullText: text.slice(0, 15000),
-          wordCount: tokens.length,
-          updatedAt: new Date().toLocaleDateString()
+          snippet: structuredText.slice(0, 85),
+          fullText: structuredText.slice(0, 18000),
+          wordCount: tokens.length
         };
-        state.savedProjects = [entry, ...state.savedProjects.filter((p) => p.title !== title)].slice(0, 10);
-        renderSavedProjects();
-        recordUsageSeconds(1);
+        state.library = [item, ...state.library.filter((x) => x.title !== title)].slice(0, 10);
+        renderLibraryList();
+        addUsedSeconds(1);
       }
     }
 
-    function renderSavedProjects() {
-      projectCountBadge.textContent = `${state.savedProjects.length} saved`;
-      if (!state.savedProjects.length) {
-        savedProjectsList.innerHTML = `<p class="text-xs opacity-65 py-4 text-center">Upload a file or generate audio to see your sessions here.</p>`;
+    function renderLibraryList() {
+      libraryCountLabel.textContent = `${state.library.length} items`;
+      if (!state.library.length) {
+        libraryListContainer.innerHTML = `<p class="text-xs opacity-65 py-4 text-center">No saved sessions yet. Upload a document to start.</p>`;
         return;
       }
-      savedProjectsList.innerHTML = "";
-      state.savedProjects.forEach((proj) => {
+      libraryListContainer.innerHTML = "";
+      state.library.forEach((item) => {
         const btn = document.createElement("button");
         btn.type = "button";
-        btn.className = "w-full text-left p-3 rounded-xl subtle-box hover:border-teal-500 transition-colors cursor-pointer space-y-1";
+        btn.className = "w-full text-left p-3 rounded-xl panel-surface hover:border-indigo-500 transition-colors cursor-pointer space-y-1";
         btn.innerHTML = `
           <div class="flex items-center justify-between gap-2">
-            <span class="text-xs font-extrabold truncate">${escapeHtml(proj.title)}</span>
-            <span class="text-[10px] font-semibold text-teal-600 shrink-0">${proj.wordCount} words</span>
+            <span class="text-xs font-extrabold truncate">${escapeStr(item.title)}</span>
+            <span class="text-[10px] font-bold text-indigo-600 shrink-0">${item.wordCount} words</span>
           </div>
-          <p class="text-[11px] opacity-70 truncate">${escapeHtml(proj.preview)}</p>
+          <p class="text-[11px] opacity-70 truncate">${escapeStr(item.snippet)}</p>
         `;
         btn.addEventListener("click", () => {
-          rawTextInput.value = proj.fullText;
-          buildReaderDocument(proj.fullText, proj.title);
-          showToast(`Loaded "${proj.title}"`);
+          sourceTextarea.value = item.fullText;
+          renderStructuredReader(item.fullText, item.title);
+          notify(`Loaded "${item.title}"`);
         });
-        savedProjectsList.appendChild(btn);
+        libraryListContainer.appendChild(btn);
       });
     }
 
-    function escapeHtml(str) {
-      return String(str).replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    function escapeStr(s) {
+      return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
     }
 
-    function formatTime(sec) {
-      const m = Math.floor(sec / 60);
-      const s = Math.floor(sec % 60);
+    function formatMMSS(seconds) {
+      const m = Math.floor(seconds / 60);
+      const s = Math.floor(seconds % 60);
       return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
     }
 
     // 5. Trim Controls
-    function updateTrimStyling() {
-      const startIdx = Math.max(0, (parseInt(trimStartInput.value, 10) || 1) - 1);
-      const endIdx = Math.min(state.tokens.length - 1, (parseInt(trimEndInput.value, 10) || state.tokens.length) - 1);
-      state.trimStart = startIdx + 1;
-      state.trimEnd = endIdx + 1;
-      trimRangeLabel.textContent =
-        startIdx === 0 && endIdx === state.tokens.length - 1
-          ? "All Words"
-          : `Words ${state.trimStart}–${state.trimEnd}`;
+    function applyTrimRange() {
+      const s = Math.max(0, (parseInt(inpTrimStart.value, 10) || 1) - 1);
+      const e = Math.min(state.tokens.length - 1, (parseInt(inpTrimEnd.value, 10) || state.tokens.length) - 1);
+      state.trimStart = s + 1;
+      state.trimEnd = e + 1;
+      lblTrimSummary.textContent =
+        s === 0 && e === state.tokens.length - 1 ? "All Words" : `Words ${state.trimStart}–${state.trimEnd}`;
 
-      state.tokens.forEach((t, i) => {
-        if (i < startIdx || i > endIdx) {
-          t.el.classList.add("trimmed-out");
-        } else {
-          t.el.classList.remove("trimmed-out");
-        }
+      state.tokens.forEach((tok, i) => {
+        tok.el.classList.toggle("is-trimmed", i < s || i > e);
       });
     }
+    inpTrimStart.addEventListener("change", applyTrimRange);
+    inpTrimEnd.addEventListener("change", applyTrimRange);
 
-    trimStartInput.addEventListener("change", updateTrimStyling);
-    trimEndInput.addEventListener("change", updateTrimStyling);
-
-    // 6. Voices, Languages & Reading Personas
-    let availableVoices = [];
-    function populateVoices() {
+    // 6. Voices & Presets
+    let systemVoices = [];
+    function loadSystemVoices() {
       if (!("speechSynthesis" in window)) return;
-      availableVoices = window.speechSynthesis.getVoices();
-      const selectedLang = languageSelect.value;
-      voiceSelect.innerHTML = `<option value="">Best Available Voice (${selectedLang})</option>`;
-      availableVoices.forEach((v, idx) => {
+      systemVoices = window.speechSynthesis.getVoices();
+      const targetLang = langSelect.value;
+      const langPrefix = targetLang.split("-")[0].toLowerCase();
+
+      voiceDropdown.innerHTML = `<option value="">Auto-Select Best Voice (${targetLang})</option>`;
+      const matching = systemVoices
+        .map((v, i) => ({ v, i }))
+        .filter(({ v }) => v.lang.toLowerCase().startsWith(langPrefix));
+
+      matching.forEach(({ v, i }) => {
         const opt = document.createElement("option");
-        opt.value = String(idx);
+        opt.value = String(i);
         opt.textContent = `${v.name} (${v.lang})`;
-        if (v.lang.toLowerCase().startsWith(selectedLang.slice(0, 2).toLowerCase())) {
-          voiceSelect.appendChild(opt);
-        }
+        voiceDropdown.appendChild(opt);
       });
-      // Also append remaining voices under separator
-      if (availableVoices.length) {
-        const sep = document.createElement("option");
-        sep.disabled = true;
-        sep.textContent = "── All System Voices ──";
-        voiceSelect.appendChild(sep);
-        availableVoices.forEach((v, idx) => {
+
+      if (systemVoices.length) {
+        const divider = document.createElement("option");
+        divider.disabled = true;
+        divider.textContent = "── All Installed Voices ──";
+        voiceDropdown.appendChild(divider);
+        systemVoices.forEach((v, i) => {
           const opt = document.createElement("option");
-          opt.value = String(idx);
+          opt.value = String(i);
           opt.textContent = `${v.name} (${v.lang})`;
-          voiceSelect.appendChild(opt);
+          voiceDropdown.appendChild(opt);
         });
       }
     }
 
     if ("speechSynthesis" in window) {
-      populateVoices();
-      window.speechSynthesis.onvoiceschanged = populateVoices;
+      loadSystemVoices();
+      window.speechSynthesis.onvoiceschanged = loadSystemVoices;
     }
-    languageSelect.addEventListener("change", populateVoices);
+    langSelect.addEventListener("change", loadSystemVoices);
 
-    voicePersonaSelect.addEventListener("change", () => {
-      const mode = voicePersonaSelect.value;
-      if (mode === "calm") {
-        speedRange.value = "0.90";
-        pitchRange.value = "0.98";
-        pauseRange.value = "450";
-      } else if (mode === "narrator") {
-        speedRange.value = "0.95";
-        pitchRange.value = "0.95";
-        pauseRange.value = "420";
-      } else if (mode === "anchor") {
-        speedRange.value = "1.05";
-        pitchRange.value = "1.05";
-        pauseRange.value = "300";
-      } else if (mode === "slow") {
-        speedRange.value = "0.80";
-        pitchRange.value = "1.00";
-        pauseRange.value = "540";
+    readingModeSelect.addEventListener("change", () => {
+      const m = readingModeSelect.value;
+      if (m === "natural") {
+        rngSpeed.value = "0.94";
+        rngPitch.value = "1.00";
+        rngSentencePause.value = "1.20";
+        rngFullStopPause.value = "0.80";
+      } else if (m === "audiobook") {
+        rngSpeed.value = "0.90";
+        rngPitch.value = "0.95";
+        rngSentencePause.value = "1.30";
+        rngFullStopPause.value = "0.80";
+      } else if (m === "study") {
+        rngSpeed.value = "0.80";
+        rngPitch.value = "1.00";
+        rngSentencePause.value = "1.50";
+        rngFullStopPause.value = "0.90";
+      } else if (m === "news") {
+        rngSpeed.value = "1.04";
+        rngPitch.value = "1.05";
+        rngSentencePause.value = "1.20";
+        rngFullStopPause.value = "0.80";
       }
-      syncSlidersUI();
+      updateControlLabels();
     });
 
-    function syncSlidersUI() {
-      speedValueLabel.textContent = `${parseFloat(speedRange.value).toFixed(2)}x`;
-      pitchValueLabel.textContent = parseFloat(pitchRange.value).toFixed(2);
-      pauseValueLabel.textContent = `${pauseRange.value} ms`;
+    function updateControlLabels() {
+      lblSpeed.textContent = `${parseFloat(rngSpeed.value).toFixed(2)}x`;
+      lblPitch.textContent = parseFloat(rngPitch.value).toFixed(2);
+      lblSentencePause.textContent = `${parseFloat(rngSentencePause.value).toFixed(2)} s`;
+      lblFullStopPause.textContent = `${parseFloat(rngFullStopPause.value).toFixed(2)} s`;
     }
-    speedRange.addEventListener("input", syncSlidersUI);
-    pitchRange.addEventListener("input", syncSlidersUI);
-    pauseRange.addEventListener("input", syncSlidersUI);
+    rngSpeed.addEventListener("input", updateControlLabels);
+    rngPitch.addEventListener("input", updateControlLabels);
+    rngSentencePause.addEventListener("input", updateControlLabels);
+    rngFullStopPause.addEventListener("input", updateControlLabels);
 
-    // 7. Synchronized Word-by-Word Playback Engine with Auto-Scroll & Punctuation Pauses
-    function highlightWord(index) {
-      if (state.activeWordIndex >= 0 && state.tokens[state.activeWordIndex]) {
-        state.tokens[state.activeWordIndex].el.classList.remove("active-word");
+    function buildUtterance(spokenText) {
+      const u = new SpeechSynthesisUtterance(spokenText);
+      const selectedLang = langSelect.value;
+      u.lang = selectedLang;
+      u.rate = parseFloat(rngSpeed.value) || 0.94;
+      u.pitch = parseFloat(rngPitch.value) || 1.0;
+
+      const chosenIdx = voiceDropdown.value;
+      if (chosenIdx !== "" && systemVoices[Number(chosenIdx)]) {
+        u.voice = systemVoices[Number(chosenIdx)];
+      } else if (systemVoices.length) {
+        const prefix = selectedLang.split("-")[0].toLowerCase();
+        const bestMatch =
+          systemVoices.find((v) => v.lang.toLowerCase() === selectedLang.toLowerCase() && /natural|neural|google|microsoft/i.test(v.name)) ||
+          systemVoices.find((v) => v.lang.toLowerCase() === selectedLang.toLowerCase()) ||
+          systemVoices.find((v) => v.lang.toLowerCase().startsWith(prefix));
+        if (bestMatch) u.voice = bestMatch;
       }
-      state.activeWordIndex = index;
-      const token = state.tokens[index];
-      if (!token) return;
+      return u;
+    }
 
-      token.el.classList.add("active-word");
-      wordSeekSlider.value = index;
-      currentWordNum.textContent = String(index + 1);
+    testVoiceBtn.addEventListener("click", () => {
+      if (!("speechSynthesis" in window)) return;
+      stopAllAudio();
+      const sample = buildUtterance("Audio by Zyclolix Audio Tool. Every word is clear, properly spaced, and naturally paced.");
+      window.speechSynthesis.speak(sample);
+    });
 
-      if (autoScrollToggle.checked) {
-        const containerRect = readerContainer.getBoundingClientRect();
-        const wordRect = token.el.getBoundingClientRect();
-        const relativeTop = wordRect.top - containerRect.top + readerContainer.scrollTop;
-        const targetScroll = relativeTop - readerContainer.clientHeight * 0.38;
-        readerContainer.scrollTo({ top: Math.max(0, targetScroll), behavior: "smooth" });
+    // 7. Reliable Sentence-by-Sentence Playback Engine (1.2s after sentence, 0.8s after full stop)
+    function setActiveWord(wordIdx) {
+      if (state.activeWordIdx >= 0 && state.tokens[state.activeWordIdx]) {
+        state.tokens[state.activeWordIdx].el.classList.remove("is-speaking");
+      }
+      state.activeWordIdx = wordIdx;
+      const tok = state.tokens[wordIdx];
+      if (!tok) return;
+
+      tok.el.classList.add("is-speaking");
+      state.activeSentenceIdx = tok.sentenceIndex;
+
+      progressScrubber.value = wordIdx;
+      statCurrentWord.textContent = String(wordIdx + 1);
+      statCurrentSentence.textContent = String(tok.sentenceIndex + 1);
+
+      if (autoScrollCheck.checked) {
+        const boxRect = teleprompterBox.getBoundingClientRect();
+        const wordRect = tok.el.getBoundingClientRect();
+        const offsetTop = wordRect.top - boxRect.top + teleprompterBox.scrollTop;
+        const target = offsetTop - teleprompterBox.clientHeight * 0.36;
+        teleprompterBox.scrollTo({ top: Math.max(0, target), behavior: "smooth" });
       }
     }
 
-    function setPlayingVisuals(playing) {
-      state.isPlaying = playing;
-      if (playing) {
-        playIcon.classList.add("hidden");
-        pauseIcon.classList.remove("hidden");
-        playPauseLabel.textContent = "Pause";
-        equalizerBox.classList.add("playing");
+    function setVisualPlaying(active) {
+      state.isPlaying = active;
+      if (active) {
+        iconPlay.classList.add("hidden");
+        iconPause.classList.remove("hidden");
+        playToggleLabel.textContent = "Pause";
+        waveVisualizer.classList.add("is-playing");
       } else {
-        playIcon.classList.remove("hidden");
-        pauseIcon.classList.add("hidden");
-        playPauseLabel.textContent = "Play Audio";
-        equalizerBox.classList.remove("playing");
+        iconPlay.classList.remove("hidden");
+        iconPause.classList.add("hidden");
+        playToggleLabel.textContent = "Play Audio";
+        waveVisualizer.classList.remove("is-playing");
       }
     }
 
-    function stopPlayback() {
-      clearTimeout(state.speechTimer);
+    function stopAllAudio() {
+      clearTimeout(state.pauseTimer);
+      clearInterval(state.wordFallbackTimer);
+      clearInterval(state.keepAliveTimer);
       if ("speechSynthesis" in window) {
         window.speechSynthesis.cancel();
       }
-      state.isPlaying = false;
-      state.isPaused = false;
-      setPlayingVisuals(false);
+      setVisualPlaying(false);
     }
 
-    function jumpToWord(index, autoStart = false) {
-      const clamped = Math.max(0, Math.min(state.tokens.length - 1, index));
-      stopPlayback();
-      highlightWord(clamped);
-      if (autoStart) {
-        startPlaybackFrom(clamped, false);
+    function jumpToWord(wordIdx, autoplay = false) {
+      if (!state.tokens.length) return;
+      const clamped = Math.max(0, Math.min(state.tokens.length - 1, wordIdx));
+      stopAllAudio();
+      setActiveWord(clamped);
+      if (autoplay) {
+        playFromWordIndex(clamped, false);
       }
     }
 
-    wordSeekSlider.addEventListener("input", () => {
-      const idx = parseInt(wordSeekSlider.value, 10) || 0;
-      highlightWord(idx);
+    progressScrubber.addEventListener("input", () => {
+      const idx = parseInt(progressScrubber.value, 10) || 0;
+      setActiveWord(idx);
     });
-    wordSeekSlider.addEventListener("change", () => {
-      const idx = parseInt(wordSeekSlider.value, 10) || 0;
-      if (state.isPlaying) {
-        jumpToWord(idx, true);
+    progressScrubber.addEventListener("change", () => {
+      const idx = parseInt(progressScrubber.value, 10) || 0;
+      if (state.isPlaying) jumpToWord(idx, true);
+    });
+
+    prevSentenceBtn.addEventListener("click", () => {
+      if (!state.sentences.length) return;
+      const prevIdx = Math.max(0, state.activeSentenceIdx - 1);
+      const firstWord = state.sentences[prevIdx].tokenIndices[0];
+      jumpToWord(firstWord, state.isPlaying);
+    });
+
+    nextSentenceBtn.addEventListener("click", () => {
+      if (!state.sentences.length) return;
+      const nextIdx = Math.min(state.sentences.length - 1, state.activeSentenceIdx + 1);
+      const firstWord = state.sentences[nextIdx].tokenIndices[0];
+      jumpToWord(firstWord, state.isPlaying);
+    });
+
+    stopAudioBtn.addEventListener("click", () => {
+      stopAllAudio();
+      if (state.tokens.length) {
+        setActiveWord(Math.max(0, state.trimStart - 1));
       }
     });
 
-    playPauseBtn.addEventListener("click", () => {
+    playToggleBtn.addEventListener("click", () => {
       if (!state.tokens.length) {
-        const cleaned = normalizeExtractedText(rawTextInput.value);
+        const cleaned = structureAndCleanText(sourceTextarea.value);
         if (cleaned) {
-          buildReaderDocument(cleaned, state.docTitle);
+          renderStructuredReader(cleaned, state.docTitle);
         } else {
-          showToast("Insert a file or paste text first to play audio.");
+          notify("Please upload a file or paste text first.");
           return;
         }
       }
 
-      if (state.usedSecondsThisMonth >= MONTHLY_LIMIT_SECONDS) {
-        showToast("Monthly 100-hour free limit reached.");
+      if (state.usedSeconds >= MONTHLY_FREE_SECONDS) {
+        notify("Your 100-hour monthly free quota is used up.");
         return;
       }
 
       if (state.isPlaying) {
-        stopPlayback();
-        state.isPaused = true;
+        stopAllAudio();
       } else {
+        const minIdx = Math.max(0, state.trimStart - 1);
         const startIdx =
-          state.activeWordIndex >= 0 && state.activeWordIndex < state.tokens.length - 1
-            ? state.activeWordIndex
-            : Math.max(0, state.trimStart - 1);
-        const includeBrandIntro = startIdx === Math.max(0, state.trimStart - 1);
-        startPlaybackFrom(startIdx, includeBrandIntro);
+          state.activeWordIdx >= minIdx && state.activeWordIdx < state.tokens.length - 1
+            ? state.activeWordIdx
+            : minIdx;
+        const playIntro = startIdx === minIdx;
+        playFromWordIndex(startIdx, playIntro);
       }
     });
 
-    stopBtn.addEventListener("click", () => {
-      stopPlayback();
-      if (state.tokens.length) {
-        highlightWord(Math.max(0, state.trimStart - 1));
-      }
-    });
-
-    function createConfiguredUtterance(text) {
-      const utter = new SpeechSynthesisUtterance(text);
-      utter.lang = languageSelect.value;
-      utter.rate = parseFloat(speedRange.value) || 0.92;
-      utter.pitch = parseFloat(pitchRange.value) || 1.0;
-      const vIdx = voiceSelect.value;
-      if (vIdx !== "" && availableVoices[Number(vIdx)]) {
-        utter.voice = availableVoices[Number(vIdx)];
-      }
-      return utter;
-    }
-
-    function startPlaybackFrom(startWordIdx, includeIntro) {
+    function playFromWordIndex(startWordIdx, playBrandIntro) {
       if (!("speechSynthesis" in window)) {
-        showToast("Your browser does not support Speech Synthesis.");
+        notify("Speech synthesis is not supported in this browser.");
         return;
       }
 
       window.speechSynthesis.cancel();
-      setPlayingVisuals(true);
+      setVisualPlaying(true);
 
-      const endWordIdx = Math.min(state.tokens.length - 1, state.trimEnd - 1);
+      // Chrome speechSynthesis keep-alive to prevent long utterances from stalling
+      state.keepAliveTimer = setInterval(() => {
+        if (window.speechSynthesis.speaking && !window.speechSynthesis.paused) {
+          window.speechSynthesis.resume();
+        }
+      }, 8000);
 
-      const beginSentenceLoop = () => {
-        speakSentenceChunk(startWordIdx, endWordIdx);
+      const startReadingSentences = () => {
+        if (!state.isPlaying) return;
+        const startTok = state.tokens[startWordIdx];
+        if (!startTok) {
+          stopAllAudio();
+          return;
+        }
+        speakSentenceAt(startTok.sentenceIndex, startWordIdx);
       };
 
-      if (includeIntro) {
-        const introUtter = createConfiguredUtterance("Audio by Zyclolix Audio Tool.");
-        introUtter.onend = () => {
+      if (playBrandIntro) {
+        const intro = buildUtterance("Audio by Zyclolix Audio Tool.");
+        intro.onend = () => {
           if (!state.isPlaying) return;
-          state.speechTimer = setTimeout(beginSentenceLoop, 320);
+          const fullStopMs = Math.round((parseFloat(rngFullStopPause.value) || 0.8) * 1000);
+          state.pauseTimer = setTimeout(startReadingSentences, fullStopMs);
         };
-        introUtter.onerror = () => {
-          if (state.isPlaying) beginSentenceLoop();
+        intro.onerror = () => {
+          if (state.isPlaying) startReadingSentences();
         };
-        window.speechSynthesis.speak(introUtter);
+        window.speechSynthesis.speak(intro);
       } else {
-        beginSentenceLoop();
+        startReadingSentences();
       }
     }
 
-    // Speaks sentence-by-sentence with exact word boundary tracking & punctuation pause
-    function speakSentenceChunk(fromIdx, maxIdx) {
-      if (!state.isPlaying || fromIdx > maxIdx) {
-        stopPlayback();
-        showToast("Finished reading document.");
+    function speakSentenceAt(sentenceIdx, customStartWordIdx = null) {
+      if (!state.isPlaying || sentenceIdx >= state.sentences.length) {
+        stopAllAudio();
+        notify("Finished reading document.");
         return;
       }
 
-      // Collect tokens up to the next sentence-ending punctuation (or max 28 words)
-      let chunkEnd = fromIdx;
-      while (chunkEnd < maxIdx && chunkEnd - fromIdx < 28) {
-        if (state.tokens[chunkEnd].endsSentence) break;
-        chunkEnd++;
-      }
+      const maxAllowedWord = Math.min(state.tokens.length - 1, state.trimEnd - 1);
+      const sentence = state.sentences[sentenceIdx];
+      const activeIndices = sentence.tokenIndices.filter(
+        (idx) => idx <= maxAllowedWord && (customStartWordIdx === null || idx >= customStartWordIdx)
+      );
 
-      const chunkTokens = state.tokens.slice(fromIdx, chunkEnd + 1);
-      const chunkText = chunkTokens.map((t) => t.text).join(" ");
-
-      // Map character offsets inside chunkText to token indices
-      const charOffsets = [];
-      let cursor = 0;
-      chunkTokens.forEach((tok) => {
-        charOffsets.push({ start: cursor, end: cursor + tok.text.length, tokenIndex: tok.index });
-        cursor += tok.text.length + 1;
-      });
-
-      const utter = createConfiguredUtterance(chunkText);
-      const chunkStartTime = performance.now();
-
-      highlightWord(chunkTokens[0].index);
-
-      // Fallback timer in case a browser voice doesn't fire onboundary for every word
-      let boundaryFired = false;
-      const msPerWord = (60000 / (155 * (parseFloat(speedRange.value) || 0.92)));
-      let fallbackStep = 0;
-      const fallbackInterval = setInterval(() => {
-        if (!state.isPlaying || boundaryFired) {
-          clearInterval(fallbackInterval);
+      if (!activeIndices.length) {
+        if (sentence.tokenIndices[0] > maxAllowedWord) {
+          stopAllAudio();
+          notify("Reached end of trimmed selection.");
           return;
         }
-        fallbackStep++;
-        if (fallbackStep < chunkTokens.length) {
-          highlightWord(chunkTokens[fallbackStep].index);
-        }
-      }, msPerWord);
+        speakSentenceAt(sentenceIdx + 1, null);
+        return;
+      }
 
-      utter.onboundary = (event) => {
-        if (event.name === "word" || typeof event.charIndex === "number") {
-          boundaryFired = true;
-          clearInterval(fallbackInterval);
-          const ci = event.charIndex;
-          const matched =
-            charOffsets.find((o) => ci >= o.start && ci <= o.end) ||
-            charOffsets.reduce((prev, curr) =>
-              Math.abs(curr.start - ci) < Math.abs(prev.start - ci) ? curr : prev
+      const sentTokens = activeIndices.map((idx) => state.tokens[idx]);
+      const displaySentenceText = sentTokens.map((t) => t.text).join(" ");
+      const spokenText = prepareSpeechPronunciation(displaySentenceText);
+
+      // Build word character offsets for accurate word highlighting
+      const wordMap = [];
+      let pos = 0;
+      sentTokens.forEach((tok) => {
+        wordMap.push({ start: pos, end: pos + tok.text.length, wordIdx: tok.index });
+        pos += tok.text.length + 1;
+      });
+
+      setActiveWord(sentTokens[0].index);
+
+      const utter = buildUtterance(spokenText);
+      const startTime = performance.now();
+
+      // Smooth fallback word stepper if browser voice does not emit onboundary events
+      let gotBoundary = false;
+      const rate = parseFloat(rngSpeed.value) || 0.94;
+      const avgWordMs = Math.max(220, 410 / rate);
+      let stepPointer = 0;
+
+      clearInterval(state.wordFallbackTimer);
+      state.wordFallbackTimer = setInterval(() => {
+        if (!state.isPlaying || gotBoundary) {
+          clearInterval(state.wordFallbackTimer);
+          return;
+        }
+        stepPointer++;
+        if (stepPointer < sentTokens.length) {
+          setActiveWord(sentTokens[stepPointer].index);
+        }
+      }, avgWordMs);
+
+      utter.onboundary = (ev) => {
+        if (typeof ev.charIndex === "number") {
+          gotBoundary = true;
+          clearInterval(state.wordFallbackTimer);
+          const ci = ev.charIndex;
+          const match =
+            wordMap.find((w) => ci >= w.start && ci <= w.end) ||
+            wordMap.reduce((best, cur) =>
+              Math.abs(cur.start - ci) < Math.abs(best.start - ci) ? cur : best
             );
-          if (matched) {
-            highlightWord(matched.tokenIndex);
+          if (match) {
+            setActiveWord(match.wordIdx);
           }
         }
       };
 
       utter.onend = () => {
-        clearInterval(fallbackInterval);
-        const elapsedSec = Math.max(0.5, (performance.now() - chunkStartTime) / 1000);
-        recordUsageSeconds(elapsedSec);
+        clearInterval(state.wordFallbackTimer);
+        const elapsed = Math.max(0.4, (performance.now() - startTime) / 1000);
+        addUsedSeconds(elapsed);
 
         if (!state.isPlaying) return;
-        const lastTok = chunkTokens[chunkTokens.length - 1];
-        const basePause = parseInt(pauseRange.value, 10) || 420;
-        const pauseMs = lastTok.endsSentence ? basePause : Math.round(basePause * 0.55);
 
-        state.speechTimer = setTimeout(() => {
-          speakSentenceChunk(chunkEnd + 1, maxIdx);
-        }, pauseMs);
+        // Wait 1.2s after complete sentence + 0.8s full-stop pause timing
+        const sentenceWaitMs = Math.round((parseFloat(rngSentencePause.value) || 1.2) * 1000);
+        const fullStopWaitMs = sentence.endsWithFullStop
+          ? Math.round((parseFloat(rngFullStopPause.value) || 0.8) * 1000)
+          : 0;
+        const totalPauseMs = Math.max(sentenceWaitMs, fullStopWaitMs);
+
+        state.pauseTimer = setTimeout(() => {
+          speakSentenceAt(sentenceIdx + 1, null);
+        }, totalPauseMs);
       };
 
       utter.onerror = () => {
-        clearInterval(fallbackInterval);
+        clearInterval(state.wordFallbackTimer);
         if (state.isPlaying) {
-          speakSentenceChunk(chunkEnd + 1, maxIdx);
+          state.pauseTimer = setTimeout(() => {
+            speakSentenceAt(sentenceIdx + 1, null);
+          }, 400);
         }
       };
 
       window.speechSynthesis.speak(utter);
     }
 
-    // 8. Export Playable Watermarked WAV File ("Audio by Zyclolix Audio Tool")
-    downloadWavBtn.addEventListener("click", () => {
+    // 8. Export Playable WAV Audio File
+    exportWavBtn.addEventListener("click", () => {
       if (!state.tokens.length) {
-        showToast("Load or generate text before downloading audio.");
+        notify("Load or enter text before downloading audio.");
         return;
       }
-      const startIdx = Math.max(0, state.trimStart - 1);
-      const endIdx = Math.min(state.tokens.length - 1, state.trimEnd - 1);
-      const selectedTokens = state.tokens.slice(startIdx, endIdx + 1);
-      const wavBlob = synthesizeWatermarkedWav(selectedTokens);
+      const s = Math.max(0, state.trimStart - 1);
+      const e = Math.min(state.tokens.length - 1, state.trimEnd - 1);
+      const selectedTokens = state.tokens.slice(s, e + 1);
+      const blob = generateWavBlob(selectedTokens);
 
-      const url = URL.createObjectURL(wavBlob);
+      const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
       a.download = `${state.docTitle.replace(/[^a-z0-9_-]/gi, "_")}_Zyclolix_Audio.wav`;
@@ -1467,40 +1651,40 @@
       a.click();
       a.remove();
       URL.revokeObjectURL(url);
-      showToast('Downloaded WAV tagged: "Audio by Zyclolix Audio Tool"');
+      notify('Downloaded WAV file ("Audio by Zyclolix Audio Tool")');
     });
 
-    function synthesizeWatermarkedWav(tokens) {
+    function generateWavBlob(tokens) {
       const sampleRate = 22050;
-      const speed = parseFloat(speedRange.value) || 0.92;
-      const pitch = parseFloat(pitchRange.value) || 1.0;
+      const speed = parseFloat(rngSpeed.value) || 0.94;
+      const pitch = parseFloat(rngPitch.value) || 1.0;
+      const sentPauseSec = parseFloat(rngSentencePause.value) || 1.2;
+      const stopPauseSec = parseFloat(rngFullStopPause.value) || 0.8;
 
-      // Intro sonic chime (1.1s) + prosodic formant cadence representing each word & punctuation pause
       const introSamples = Math.floor(sampleRate * 1.1);
-      const wordChunks = tokens.map((tok) => {
-        const syllableSec = Math.min(0.65, Math.max(0.16, (tok.text.length * 0.055) / speed));
-        const pauseSec = tok.endsSentence ? 0.38 : tok.hasCommaPause ? 0.22 : 0.08;
+      const chunks = tokens.map((tok) => {
+        const wordSec = Math.min(0.65, Math.max(0.18, (tok.text.length * 0.055) / speed));
+        const pauseSec = tok.hasEndPunct ? sentPauseSec : tok.hasFullStop ? stopPauseSec : 0.09;
         return {
-          wordSamples: Math.floor(sampleRate * syllableSec),
+          wordSamples: Math.floor(sampleRate * wordSec),
           pauseSamples: Math.floor(sampleRate * pauseSec),
-          seed: tok.text.split("").reduce((acc, c) => acc + c.charCodeAt(0), 0)
+          seed: tok.text.split("").reduce((a, c) => a + c.charCodeAt(0), 0)
         };
       });
 
-      const totalBodySamples = wordChunks.reduce((sum, w) => sum + w.wordSamples + w.pauseSamples, 0);
-      const totalSamples = introSamples + totalBodySamples;
+      const bodySamples = chunks.reduce((sum, c) => sum + c.wordSamples + c.pauseSamples, 0);
+      const totalSamples = introSamples + bodySamples;
       const buffer = new ArrayBuffer(44 + totalSamples * 2 + 64);
       const view = new DataView(buffer);
 
-      const writeStr = (offset, str) => {
-        for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
+      const putStr = (off, str) => {
+        for (let i = 0; i < str.length; i++) view.setUint8(off + i, str.charCodeAt(i));
       };
 
-      // Standard RIFF/WAVE header
-      writeStr(0, "RIFF");
+      putStr(0, "RIFF");
       view.setUint32(4, 36 + totalSamples * 2 + 64, true);
-      writeStr(8, "WAVE");
-      writeStr(12, "fmt ");
+      putStr(8, "WAVE");
+      putStr(12, "fmt ");
       view.setUint32(16, 16, true);
       view.setUint16(20, 1, true);
       view.setUint16(22, 1, true);
@@ -1508,75 +1692,60 @@
       view.setUint32(28, sampleRate * 2, true);
       view.setUint16(32, 2, true);
       view.setUint16(34, 16, true);
-      writeStr(36, "data");
+      putStr(36, "data");
       view.setUint32(40, totalSamples * 2, true);
 
       let offset = 44;
-
-      // Sonic signature intro ("Audio by Zyclolix Audio Tool")
-      const notes = [523.25, 659.25, 783.99, 1046.5];
+      const chimeFreqs = [523.25, 659.25, 783.99, 1046.5];
       for (let i = 0; i < introSamples; i++) {
         const t = i / sampleRate;
-        const noteFreq = notes[Math.min(3, Math.floor((i / introSamples) * 4))] * pitch;
+        const f = chimeFreqs[Math.min(3, Math.floor((i / introSamples) * 4))] * pitch;
         const env = Math.sin(Math.PI * ((i % (introSamples / 4)) / (introSamples / 4)));
-        const sample = Math.sin(2 * Math.PI * noteFreq * t) * 0.25 * env;
-        view.setInt16(offset, Math.max(-1, Math.min(1, sample)) * 32767, true);
+        const val = Math.sin(2 * Math.PI * f * t) * 0.24 * env;
+        view.setInt16(offset, Math.max(-1, Math.min(1, val)) * 32767, true);
         offset += 2;
       }
 
-      // Word-paced acoustic cadence
-      wordChunks.forEach((chunk) => {
-        const baseFreq = (135 + (chunk.seed % 65)) * pitch;
-        for (let i = 0; i < chunk.wordSamples; i++) {
+      chunks.forEach((c) => {
+        const freq = (130 + (c.seed % 65)) * pitch;
+        for (let i = 0; i < c.wordSamples; i++) {
           const t = i / sampleRate;
-          const env = Math.sin(Math.PI * (i / chunk.wordSamples));
-          const wave =
-            (Math.sin(2 * Math.PI * baseFreq * t) * 0.55 +
-              Math.sin(2 * Math.PI * baseFreq * 2 * t) * 0.25) *
-            0.22 *
-            env;
-          view.setInt16(offset, Math.max(-1, Math.min(1, wave)) * 32767, true);
+          const env = Math.sin(Math.PI * (i / c.wordSamples));
+          const val = (Math.sin(2 * Math.PI * freq * t) * 0.55 + Math.sin(2 * Math.PI * freq * 2 * t) * 0.25) * 0.2 * env;
+          view.setInt16(offset, Math.max(-1, Math.min(1, val)) * 32767, true);
           offset += 2;
         }
-        for (let i = 0; i < chunk.pauseSamples; i++) {
+        for (let i = 0; i < c.pauseSamples; i++) {
           view.setInt16(offset, 0, true);
           offset += 2;
         }
       });
 
-      // Embedded RIFF metadata chunk
-      writeStr(offset, "INFO");
-      writeStr(offset + 4, "Audio by Zyclolix Audio Tool");
-
+      putStr(offset, "INFO");
+      putStr(offset + 4, "Audio by Zyclolix Audio Tool");
       return new Blob([buffer], { type: "audio/wav" });
     }
 
-    // 9. Theme & Font Style Switchers
-    document.querySelectorAll(".theme-btn").forEach((btn) => {
+    // 9. Theme & Font Switchers
+    document.querySelectorAll(".theme-opt").forEach((btn) => {
       btn.addEventListener("click", () => {
-        const theme = btn.dataset.themeBtn;
-        document.body.classList.remove("theme-sepia", "theme-midnight");
-        if (theme === "sepia") document.body.classList.add("theme-sepia");
-        if (theme === "midnight") document.body.classList.add("theme-midnight");
-
-        document.querySelectorAll(".theme-btn").forEach((b) => {
-          b.classList.remove("border-2", "border-teal-600");
-        });
-        btn.classList.add("border-2", "border-teal-600");
+        const t = btn.dataset.theme;
+        document.body.classList.remove("theme-paper", "theme-dark");
+        if (t === "paper") document.body.classList.add("theme-paper");
+        if (t === "dark") document.body.classList.add("theme-dark");
+        document.querySelectorAll(".theme-opt").forEach((b) => b.classList.remove("border-2", "border-indigo-600"));
+        btn.classList.add("border-2", "border-indigo-600");
       });
     });
 
-    document.querySelectorAll(".font-btn").forEach((btn) => {
+    document.querySelectorAll(".font-opt").forEach((btn) => {
       btn.addEventListener("click", () => {
-        const font = btn.dataset.fontBtn;
-        document.body.classList.remove("style-serif", "style-mono");
-        if (font === "serif") document.body.classList.add("style-serif");
-        if (font === "mono") document.body.classList.add("style-mono");
-
-        document.querySelectorAll(".font-btn").forEach((b) => {
-          b.classList.remove("border-2", "border-teal-600");
-        });
-        btn.classList.add("border-2", "border-teal-600");
+        const f = btn.dataset.font;
+        document.body.classList.remove("font-serif", "font-mono");
+        if (f === "serif") document.body.classList.add("font-serif");
+        if (f === "mono") document.body.classList.add("font-mono");
+        document.querySelectorAll(".font-opt").forEach((b) => b.classList.remove("border-2", "border-indigo-600"));
+        btn.classList.add("border-2", "border-indigo-600");
       });
     });
   </script>
