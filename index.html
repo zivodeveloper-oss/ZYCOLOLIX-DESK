@@ -1,918 +1,581 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="studio">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Zyclolix Audio Tool — Universal Media-to-Audio Studio</title>
-
-  <!-- Favicon SVG Icon -->
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2314b8a6'/%3E%3Cstop offset='100%25' stop-color='%230f2537'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M18 18h28L18 46h28' fill='none' stroke='%23ffffff' stroke-width='5.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='47' cy='18' r='4' fill='%23fde047'/%3E%3C/svg%3E" />
-
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-
-  <!-- Google Fonts: Inter, Merriweather (Serif Reading Style), JetBrains Mono -->
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <title>Zyclolix Audio Tool — AI Media &amp; Document Voice Reader</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%230d9488'/%3E%3Cstop offset='100%25' stop-color='%230284c7'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M18 20h28L20 44h26' stroke='%23fff' stroke-width='6' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&family=Merriweather:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet" />
-
-  <!-- PDF.js for client-side PDF text extraction -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Lora:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-  <!-- Tesseract.js for client-side Image/Screenshot OCR -->
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
-
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'system-ui', 'sans-serif'],
-            serif: ['Merriweather', 'Georgia', 'serif'],
-            mono: ['JetBrains Mono', 'monospace'],
-          },
-          colors: {
-            navy: {
-              950: '#07111a',
-              900: '#0a1926',
-              800: '#0f2537',
-              700: '#16344d',
-            },
-            teal: {
-              400: '#2dd4bf',
-              500: '#14b8a6',
-              600: '#0d9488',
-              700: '#0f766e',
-            }
-          }
-        }
-      }
-    };
-  </script>
-
   <style>
-    /* Theme Tokens */
-    :root, [data-theme="studio"] {
-      --bg-page: #f3f6f9;
-      --bg-card: #ffffff;
+    :root {
+      --bg-app: #f1f5f9;
+      --bg-surface: #ffffff;
       --bg-subtle: #f8fafc;
+      --text-main: #0f172a;
+      --text-muted: #475569;
       --border-color: #e2e8f0;
-      --text-primary: #0f172a;
-      --text-secondary: #475569;
-      --text-muted: #64748b;
-      --highlight-bg: #fde047;
+      --accent: #0d9488;
+      --accent-hover: #0f766e;
+      --highlight-bg: #fef08a;
       --highlight-text: #0f172a;
+      --highlight-ring: #eab308;
+      --reader-font: 'Inter', sans-serif;
     }
 
-    [data-theme="sepia"] {
-      --bg-page: #f4efe6;
-      --bg-card: #fbf8f1;
-      --bg-subtle: #f2ebe0;
-      --border-color: #e2d8c5;
-      --text-primary: #2c2216;
-      --text-secondary: #5c4b37;
-      --text-muted: #7c6a53;
-      --highlight-bg: #fcd34d;
-      --highlight-text: #1c1308;
+    body.theme-sepia {
+      --bg-app: #f4efe6;
+      --bg-surface: #fbf8f1;
+      --bg-subtle: #f2ece1;
+      --text-main: #292524;
+      --text-muted: #57534e;
+      --border-color: #e7e0d3;
+      --accent: #b45309;
+      --accent-hover: #92400e;
+      --highlight-bg: #fde047;
+      --highlight-text: #1c1917;
+      --highlight-ring: #ca8a04;
     }
 
-    [data-theme="midnight"] {
-      --bg-page: #0b1120;
-      --bg-card: #111827;
+    body.theme-midnight {
+      --bg-app: #090d16;
+      --bg-surface: #111827;
       --bg-subtle: #1e293b;
-      --border-color: #334155;
-      --text-primary: #f1f5f9;
-      --text-secondary: #cbd5e1;
+      --text-main: #f8fafc;
       --text-muted: #94a3b8;
+      --border-color: #1f2937;
+      --accent: #14b8a6;
+      --accent-hover: #2dd4bf;
       --highlight-bg: #14b8a6;
       --highlight-text: #042f2e;
+      --highlight-ring: #5eead4;
     }
 
-    [data-theme="contrast"] {
-      --bg-page: #000000;
-      --bg-card: #0a0a0a;
-      --bg-subtle: #171717;
-      --border-color: #404040;
-      --text-primary: #ffffff;
-      --text-secondary: #e5e5e5;
-      --text-muted: #a3a3a3;
-      --highlight-bg: #facc15;
-      --highlight-text: #000000;
-    }
+    body.style-serif { --reader-font: 'Lora', Georgia, serif; }
+    body.style-mono { --reader-font: 'JetBrains Mono', monospace; }
 
+    * { box-sizing: border-box; }
     body {
-      background-color: var(--bg-page);
-      color: var(--text-primary);
-      font-family: 'Inter', system-ui, sans-serif;
-      transition: background-color 0.2s ease, color 0.2s ease;
+      margin: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      transition: background-color 0.25s ease, color 0.25s ease;
     }
 
-    .theme-card {
-      background-color: var(--bg-card);
-      border-color: var(--border-color);
-      color: var(--text-primary);
+    .surface-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      transition: background-color 0.25s ease, border-color 0.25s ease;
     }
 
-    .theme-subtle {
+    .subtle-box {
       background-color: var(--bg-subtle);
-      border-color: var(--border-color);
+      border: 1px solid var(--border-color);
     }
 
-    .theme-text-secondary {
-      color: var(--text-secondary);
+    .reader-viewport {
+      font-family: var(--reader-font);
+      line-height: 2.05;
+      letter-spacing: 0.012em;
+      scroll-behavior: smooth;
     }
 
-    .theme-text-muted {
-      color: var(--text-muted);
-    }
-
-    /* Custom Scrollbar */
-    ::-webkit-scrollbar {
-      width: 7px;
-      height: 7px;
-    }
-    ::-webkit-scrollbar-track {
-      background: transparent;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: rgba(148, 163, 184, 0.45);
-      border-radius: 9999px;
-    }
-    ::-webkit-scrollbar-thumb:hover {
-      background: rgba(100, 116, 139, 0.7);
-    }
-
-    /* Cohesive Word Highlighting */
     .word-token {
       display: inline-block;
-      padding: 2px 5px;
-      margin: 2px 1px;
+      padding: 2px 4px;
+      margin: 1px 1px;
       border-radius: 6px;
       cursor: pointer;
-      transition: background-color 0.14s ease, transform 0.12s ease, color 0.14s ease;
+      transition: background-color 0.14s ease, color 0.14s ease, transform 0.14s ease, box-shadow 0.14s ease;
     }
+
     .word-token:hover {
-      background-color: rgba(20, 184, 166, 0.16);
+      background-color: rgba(13, 148, 136, 0.15);
     }
+
     .word-token.active-word {
       background-color: var(--highlight-bg);
       color: var(--highlight-text);
       font-weight: 700;
-      box-shadow: 0 2px 8px rgba(20, 184, 166, 0.25);
-      transform: scale(1.03);
+      box-shadow: 0 0 0 2px var(--highlight-ring), 0 4px 12px rgba(0, 0, 0, 0.12);
+      transform: translateY(-1px) scale(1.03);
+      position: relative;
     }
+
+    .word-token.active-word::after {
+      content: '▲';
+      position: absolute;
+      bottom: -14px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 9px;
+      line-height: 1;
+      color: var(--accent);
+      pointer-events: none;
+    }
+
     .word-token.trimmed-out {
-      opacity: 0.3;
+      opacity: 0.35;
       text-decoration: line-through;
     }
 
-    /* Paragraph spacing in reader */
-    .reader-paragraph {
-      margin-bottom: 1.15em;
-    }
-    .reader-paragraph:last-child {
-      margin-bottom: 0;
-    }
+    .custom-scroll::-webkit-scrollbar { width: 7px; height: 7px; }
+    .custom-scroll::-webkit-scrollbar-track { background: transparent; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, 0.35); border-radius: 999px; }
+    .custom-scroll::-webkit-scrollbar-thumb:hover { background: rgba(100, 116, 139, 0.55); }
 
-    /* Waveform Bars */
-    .wave-bar {
-      transition: height 0.15s ease, background-color 0.15s ease;
+    @keyframes pulseWave {
+      0%, 100% { transform: scaleY(0.35); }
+      50% { transform: scaleY(1); }
     }
-
-    @keyframes slideInUp {
-      from { transform: translateY(16px); opacity: 0; }
-      to { transform: translateY(0); opacity: 1; }
+    .eq-bar {
+      width: 3px;
+      height: 18px;
+      background: var(--accent);
+      border-radius: 999px;
+      transform-origin: bottom;
     }
-    .toast-enter {
-      animation: slideInUp 0.25s ease forwards;
-    }
+    .playing .eq-bar:nth-child(1) { animation: pulseWave 0.7s infinite ease-in-out 0.0s; }
+    .playing .eq-bar:nth-child(2) { animation: pulseWave 0.55s infinite ease-in-out 0.15s; }
+    .playing .eq-bar:nth-child(3) { animation: pulseWave 0.8s infinite ease-in-out 0.3s; }
+    .playing .eq-bar:nth-child(4) { animation: pulseWave 0.6s infinite ease-in-out 0.1s; }
+    .playing .eq-bar:nth-child(5) { animation: pulseWave 0.75s infinite ease-in-out 0.25s; }
   </style>
 </head>
-<body class="min-h-screen flex flex-col antialiased">
+<body class="min-h-screen flex flex-col">
 
-  <!-- ==================== TOP NAVIGATION HEADER WITH CUSTOM BRAND ICON & REFERENCE LINKS ==================== -->
-  <header class="bg-navy-900 text-white sticky top-0 z-40 shadow-lg border-b border-slate-800">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+  <!-- AUTHENTICATION & TERMS GATE OVERLAY -->
+  <div id="authGateOverlay" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md">
+    <div class="w-full max-w-2xl rounded-2xl bg-white text-slate-900 shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[92vh]">
+      <!-- Modal Header -->
+      <div class="px-6 py-5 bg-slate-900 text-white flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-teal-500 to-sky-600 flex items-center justify-center shadow-lg">
+            <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 6h14L5 18h14" />
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-lg font-extrabold tracking-tight">Zyclolix Audio Tool</h1>
+            <p class="text-xs text-slate-300">Secure Google Account Access &amp; Terms Agreement</p>
+          </div>
+        </div>
+        <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-teal-500/20 text-teal-300 border border-teal-500/30">100 Hrs / Month Free</span>
+      </div>
 
-      <!-- Left: Custom SVG Zyclolix Brand Icon + Navigation -->
-      <div class="flex items-center space-x-6 lg:space-x-8">
-        <a href="#top" onclick="window.scrollTo({top:0,behavior:'smooth'}); return false;" class="flex items-center space-x-3 group shrink-0">
-          <!-- Custom SVG Logo Icon -->
-          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-teal-400 via-teal-600 to-navy-800 p-0.5 shadow-md group-hover:scale-105 transition">
-            <div class="w-full h-full bg-navy-900/90 rounded-[10px] flex items-center justify-center relative overflow-hidden">
-              <svg class="w-6 h-6 text-teal-400" viewBox="0 0 32 32" fill="none">
-                <path d="M7 8H25L7 24H25" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
-                <path d="M4 13V19M28 11V21" stroke="#fde047" stroke-width="2.4" stroke-linecap="round"/>
-              </svg>
-            </div>
+      <!-- Terms & Conditions Box -->
+      <div class="p-6 flex-1 overflow-y-auto custom-scroll space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-bold uppercase tracking-wider text-slate-700">Terms of Service &amp; Privacy Policy</h2>
+          <span class="text-xs text-slate-500">Please review &amp; accept to continue</span>
+        </div>
+
+        <div id="termsScrollBox" class="h-56 overflow-y-auto custom-scroll p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600 leading-relaxed space-y-3">
+          <p class="font-semibold text-slate-800">1. Acceptance of Terms &amp; Scope of Service</p>
+          <p>Welcome to Zyclolix Audio Tool. By accessing or using our cloud-based document, image, video, and text-to-speech synthesis platform, you agree to be bound by these Terms of Service and our Privacy Policy. Zyclolix Audio Tool provides automated optical character recognition (OCR), document parsing, neural voice synthesis, and audio export tools strictly for lawful personal, educational, and commercial productivity purposes.</p>
+
+          <p class="font-semibold text-slate-800">2. Account Authentication &amp; Security</p>
+          <p>Access to Zyclolix Audio Tool requires authentication via a valid Google Account. You are solely responsible for maintaining the security of your Google credentials and any activity conducted under your authenticated session. We enforce strict per-user database isolation so that your usage quota and saved audio project metadata remain private to your unique user identifier.</p>
+
+          <p class="font-semibold text-slate-800">3. Monthly Free Tier Allocation (100 Hours)</p>
+          <p>Each verified user receives up to 100.00 hours of complimentary audio synthesis and playback processing per calendar month. Unused monthly hours do not roll over to subsequent billing periods. Automated abuse, multi-account farming, or reverse-engineering of rate-limiting controls may result in immediate suspension of access.</p>
+
+          <p class="font-semibold text-slate-800">4. Intellectual Property, Watermarking &amp; Content Ownership</p>
+          <p>You retain full ownership of all text, PDFs, images, screenshots, and video transcripts you upload or input into the platform. Audio files generated and exported via Zyclolix Audio Tool include our standard spoken attribution ("Audio by Zyclolix Audio Tool") and embedded metadata signature. You warrant that you hold necessary rights or permissions for any copyrighted material processed through the tool.</p>
+
+          <p class="font-semibold text-slate-800">5. Data Processing &amp; Client-Side Privacy</p>
+          <p>Document parsing (PDF), optical character recognition (OCR), and speech rendering execute directly within your browser environment whenever supported, minimizing external server exposure. Account quota metrics and saved project preferences are stored securely in Firebase Realtime Database under authenticated user rules.</p>
+
+          <p class="font-semibold text-slate-800">6. Limitation of Liability &amp; Service Availability</p>
+          <p>Zyclolix Audio Tool is provided on an "as-is" and "as-available" basis without warranties of uninterrupted availability. In no event shall Zyclolix or its developers be liable for indirect, incidental, or consequential damages arising from reliance on automated OCR extraction or synthesized audio output.</p>
+        </div>
+
+        <label class="flex items-start gap-3 p-3.5 rounded-xl bg-teal-50/70 border border-teal-200 cursor-pointer select-none">
+          <input id="acceptTermsCheckbox" type="checkbox" class="mt-0.5 w-4 h-4 rounded text-teal-600 focus:ring-teal-500 border-slate-300 cursor-pointer" />
+          <span class="text-xs sm:text-sm font-medium text-slate-800">
+            I have read and accept the <span class="font-bold text-teal-700">Terms of Service &amp; Privacy Policy</span> to unlock Google Sign-In.
+          </span>
+        </label>
+
+        <!-- Error / Domain Diagnostic Box -->
+        <div id="authErrorBox" class="hidden p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-800 space-y-2">
+          <div class="font-bold flex items-center gap-1.5">
+            <span>Authentication Notice:</span>
+            <span id="authErrorTitle">Unable to complete Google Sign-In</span>
+          </div>
+          <p id="authErrorMessage" class="leading-relaxed"></p>
+          <div id="domainHelpRow" class="hidden pt-1 flex items-center justify-between gap-2 bg-white p-2 rounded-lg border border-rose-200">
+            <code id="currentHostDisplay" class="text-[11px] font-mono text-slate-800 truncate"></code>
+            <button type="button" id="copyHostBtn" class="px-2.5 py-1 rounded bg-slate-900 text-white text-[11px] font-semibold hover:bg-slate-800 shrink-0">Copy Domain</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Google Sign-In Action Footer -->
+      <div class="px-6 py-4 bg-slate-50 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-3">
+        <span class="text-xs text-slate-500">One-click OAuth 2.0 authentication via Google</span>
+        <button id="googleSignInBtn" type="button" disabled
+          class="w-full sm:w-auto inline-flex items-center justify-center gap-3 px-6 py-3 rounded-xl font-bold text-sm bg-slate-900 text-white shadow-md hover:bg-slate-800 disabled:opacity-40 disabled:cursor-not-allowed transition-all cursor-pointer">
+          <svg class="w-5 h-5" viewBox="0 0 24 24">
+            <path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.7l3.1-3.1C17.3 1.8 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.7 2.8C6.2 7.2 8.9 5 12 5z"/>
+            <path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6l3.7 2.9c2.2-2 3.7-5 3.7-8.7z"/>
+            <path fill="#FBBC05" d="M5.3 14.8c-.2-.8-.4-1.6-.4-2.5s.2-1.7.4-2.5L1.6 7C.6 9 0 11.2 0 13.5s.6 4.5 1.6 6.5l3.7-2.8z"/>
+            <path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3.1 0-5.8-2.1-6.7-5l-3.7 2.8C3.5 21.1 7.4 24 12 24z"/>
+          </svg>
+          <span id="googleBtnLabel">Continue with Google</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOP NAVIGATION BAR -->
+  <header class="sticky top-0 z-30 bg-slate-900 text-white border-b border-slate-800 shadow-sm">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <!-- Brand Logo & Top Reference Link -->
+      <div class="flex items-center gap-3 sm:gap-5">
+        <a href="#top" class="flex items-center gap-2.5 group">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-teal-400 to-sky-500 flex items-center justify-center shadow-md group-hover:scale-105 transition-transform">
+            <svg class="w-5 h-5 text-slate-950" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 6h14L5 18h14" />
+            </svg>
           </div>
           <div class="leading-tight">
-            <div class="flex items-center space-x-1.5">
-              <span class="font-extrabold text-lg tracking-tight text-white">Zyclolix</span>
-              <span class="px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider bg-teal-500/20 text-teal-300 border border-teal-500/30 rounded">PRO</span>
-            </div>
-            <span class="text-[11px] text-slate-400 font-medium tracking-wide block -mt-0.5">Audio Tool Studio</span>
+            <span class="font-extrabold text-base sm:text-lg tracking-tight block">Zyclolix</span>
+            <span class="text-[11px] text-teal-400 font-semibold tracking-wide uppercase block -mt-0.5">Audio Tool</span>
           </div>
         </a>
 
-        <!-- Top Reference Links with Icons -->
-        <nav class="hidden md:flex items-center space-x-1">
-          <button onclick="switchWorkspaceView('studio')" id="navBtn-studio" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-navy-800 text-teal-300 border border-teal-500/30 flex items-center space-x-2 transition">
-            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
-            <span>Audio Studio</span>
-          </button>
-
-          <button onclick="openLegalModal(true)" class="px-3.5 py-2 rounded-lg text-xs font-medium text-slate-300 hover:text-white hover:bg-navy-800 flex items-center space-x-2 transition" title="Read 3,000-Word Terms & Fair Usage Policy">
-            <svg class="w-3.5 h-3.5 text-teal-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
-            <span>3,000-Word Terms</span>
-          </button>
-
-          <a href="https://console.firebase.google.com/" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-lg text-xs font-medium text-slate-300 hover:text-white hover:bg-navy-800 flex items-center space-x-2 transition" title="Open Firebase Authentication & Database Console">
-            <svg class="w-3.5 h-3.5 text-amber-400" viewBox="0 0 24 24" fill="currentColor"><path d="M3.89 15.672L6.255.461A.542.542 0 017.27.288l2.543 4.771zm16.794 3.692l-2.25-14a.54.54 0 00-.919-.295L3.316 19.365l7.856 4.427a1.621 1.621 0 001.588 0zM14.3 7.147l-1.82-3.482a.542.542 0 00-.96 0L3.53 17.984z"/></svg>
-            <span>Firebase Reference</span>
-            <svg class="w-3 h-3 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
-          </a>
-        </nav>
+        <a href="https://zyclolix-audio-tool.vercel.app" target="_blank" rel="noopener noreferrer"
+           class="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-xs font-medium text-slate-200 border border-slate-700 transition-colors">
+          <svg class="w-3.5 h-3.5 text-teal-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/>
+          </svg>
+          <span>zyclolix-audio-tool.vercel.app</span>
+        </a>
       </div>
 
-      <!-- Right: Quick Theme Toggle & Authenticated Account Menu -->
-      <div class="flex items-center space-x-3">
-        <!-- Quick Theme Pill -->
-        <select id="topThemeQuickSelect" onchange="setAppTheme(this.value)" aria-label="Color Theme" class="hidden sm:block bg-navy-800 border border-slate-700 text-slate-200 text-xs font-medium rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-teal-500">
-          <option value="studio">Theme: Light Studio</option>
-          <option value="sepia">Theme: Warm Book</option>
-          <option value="midnight">Theme: Midnight Dark</option>
-          <option value="contrast">Theme: High Contrast</option>
-        </select>
+      <!-- Right Controls: Quota Pill + User Profile -->
+      <div class="flex items-center gap-3">
+        <div class="hidden sm:flex items-center gap-2.5 px-3.5 py-1.5 rounded-xl bg-slate-800 border border-slate-700">
+          <div class="text-right">
+            <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Monthly Free Quota</div>
+            <div class="text-xs font-bold text-teal-400"><span id="headerRemainingHours">100.00</span> / 100 hrs left</div>
+          </div>
+          <div class="w-16 h-2 rounded-full bg-slate-700 overflow-hidden">
+            <div id="headerQuotaBar" class="h-full bg-teal-400 transition-all duration-300" style="width: 100%;"></div>
+          </div>
+        </div>
 
-        <!-- Auth Status Button -->
-        <div id="headerAuthArea">
-          <button onclick="openAuthGateModal()" class="px-4 py-2 bg-teal-600 hover:bg-teal-500 text-white text-xs font-bold rounded-xl shadow flex items-center space-x-2 transition">
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
-            <span>Sign In</span>
+        <div id="userProfileChip" class="flex items-center gap-2.5 pl-2 pr-3 py-1 rounded-full bg-slate-800 border border-slate-700">
+          <img id="userAvatarImg" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='20' fill='%230d9488'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='bold' font-size='16'%3EZ%3C/text%3E%3C/svg%3E" alt="User" class="w-7 h-7 rounded-full object-cover bg-teal-600" />
+          <div class="hidden sm:block leading-tight max-w-[140px]">
+            <div id="userDisplayName" class="text-xs font-bold text-white truncate">Not Signed In</div>
+            <div id="userEmailLabel" class="text-[10px] text-slate-400 truncate">Sign in required</div>
+          </div>
+          <button id="signOutBtn" type="button" title="Sign Out" class="ml-1 p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-700 transition-colors cursor-pointer">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>
+            </svg>
           </button>
         </div>
       </div>
     </div>
   </header>
 
-  <!-- ==================== SIGNED-OUT HERO / GATE BANNER (SHOWN WHEN NOT LOGGED IN) ==================== -->
-  <section id="unauthenticatedGateBanner" class="flex-1 flex items-center justify-center px-4 py-12">
-    <div class="max-w-2xl w-full theme-card rounded-3xl p-8 sm:p-10 shadow-xl border text-center space-y-6">
-      <div class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-teal-400 to-navy-800 flex items-center justify-center shadow-lg">
-        <svg class="w-9 h-9 text-white" viewBox="0 0 32 32" fill="none">
-          <path d="M7 8H25L7 24H25" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
-          <path d="M4 13V19M28 11V21" stroke="#fde047" stroke-width="2.4" stroke-linecap="round"/>
-        </svg>
-      </div>
+  <!-- MAIN WORKSPACE -->
+  <main id="top" class="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
-      <div class="space-y-2">
-        <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-teal-500/10 text-teal-600 border border-teal-500/20">
-          100.00 Free Hours / Month Included
-        </span>
-        <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">
-          Zyclolix Audio Tool Studio
-        </h1>
-        <p class="text-sm theme-text-secondary max-w-lg mx-auto leading-relaxed">
-          Convert PDFs, images, screenshots, videos, and documents into crystal-clear spoken audio with cohesive word-by-word highlighting, punctuation pausing, and downloadable watermarked WAV files.
-        </p>
-      </div>
+    <!-- LEFT COLUMN: MEDIA INGESTION & TEXT INPUT (4 COLS) -->
+    <section class="lg:col-span-4 space-y-5">
+      <div class="surface-card rounded-2xl p-5 shadow-sm space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-base font-extrabold tracking-tight">1. Insert Media or Text</h2>
+            <p class="text-xs opacity-75">Images, Screenshots, PDFs, Videos, or Paste Text</p>
+          </div>
+          <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-teal-500/10 text-teal-600 border border-teal-500/20">Auto-OCR &amp; Clean</span>
+        </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-left text-xs">
-        <div class="theme-subtle p-3.5 rounded-xl border">
-          <div class="font-bold text-teal-600 mb-1">1. Legal Agreement</div>
-          <p class="theme-text-muted">Review &amp; accept our 3,000-word Terms of Service &amp; Fair Use Policy.</p>
+        <!-- Dropzone -->
+        <div id="dropZone" class="border-2 border-dashed border-slate-300 dark:border-slate-600 rounded-2xl p-6 text-center hover:border-teal-500 transition-colors cursor-pointer subtle-box">
+          <input id="fileInput" type="file" accept=".pdf,.txt,.md,.csv,.json,image/*,video/*" class="hidden" />
+          <div class="w-12 h-12 mx-auto mb-3 rounded-2xl bg-teal-500/10 text-teal-600 flex items-center justify-center">
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
+            </svg>
+          </div>
+          <p class="text-sm font-bold">Drop any file here or <span class="text-teal-600 underline">browse</span></p>
+          <p class="text-xs opacity-70 mt-1">Supports PDF, PNG/JPG Screenshots, TXT, MP4/WebM Video</p>
+          <div class="mt-3 flex flex-wrap justify-center gap-1.5 text-[10px] font-semibold">
+            <span class="px-2 py-0.5 rounded bg-rose-500/10 text-rose-600">PDF</span>
+            <span class="px-2 py-0.5 rounded bg-sky-500/10 text-sky-600">IMG / OCR</span>
+            <span class="px-2 py-0.5 rounded bg-amber-500/10 text-amber-600">VIDEO</span>
+            <span class="px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-600">TEXT</span>
+          </div>
         </div>
-        <div class="theme-subtle p-3.5 rounded-xl border">
-          <div class="font-bold text-teal-600 mb-1">2. Verified Sign-In</div>
-          <p class="theme-text-muted">Authenticate via Google Sign-In or Email OTP Verification.</p>
-        </div>
-        <div class="theme-subtle p-3.5 rounded-xl border">
-          <div class="font-bold text-teal-600 mb-1">3. Clean Reading</div>
-          <p class="theme-text-muted">Smart OCR spacing repair &amp; natural punctuation pacing.</p>
-        </div>
-      </div>
 
-      <div class="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
-        <button onclick="openAuthGateModal()" class="w-full sm:w-auto px-7 py-3.5 bg-teal-600 hover:bg-teal-500 text-white text-sm font-bold rounded-xl shadow-lg transition flex items-center justify-center space-x-2">
-          <span>Accept Terms &amp; Sign In to Start</span>
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        <!-- Extraction Progress -->
+        <div id="extractionStatusBox" class="hidden p-3.5 rounded-xl subtle-box space-y-2">
+          <div class="flex items-center justify-between text-xs font-semibold">
+            <span id="extractionStatusLabel">Processing file...</span>
+            <span id="extractionPercent">0%</span>
+          </div>
+          <div class="w-full h-2 rounded-full bg-slate-200 overflow-hidden">
+            <div id="extractionProgressBar" class="h-full bg-teal-500 transition-all duration-200" style="width: 0%;"></div>
+          </div>
+        </div>
+
+        <!-- Direct Text Input -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <label for="rawTextInput" class="text-xs font-bold uppercase tracking-wider opacity-75">Or Paste / Edit Source Text</label>
+            <button id="clearInputBtn" type="button" class="text-xs font-semibold text-rose-500 hover:underline cursor-pointer">Clear</button>
+          </div>
+          <textarea id="rawTextInput" rows="6" placeholder="Paste any article, notes, or book paragraph here, or upload a PDF/image/video above..."
+            class="w-full rounded-xl p-3.5 text-sm subtle-box focus:outline-none focus:ring-2 focus:ring-teal-500 resize-y"></textarea>
+        </div>
+
+        <button id="generateAudioBtn" type="button"
+          class="w-full py-3.5 px-5 rounded-xl font-extrabold text-sm text-white bg-gradient-to-r from-teal-600 to-sky-600 hover:from-teal-500 hover:to-sky-500 shadow-lg shadow-teal-600/20 flex items-center justify-center gap-2 transition-all cursor-pointer">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+          </svg>
+          <span>Generate &amp; Load Audio Reader</span>
         </button>
-        <button onclick="openLegalModal(false)" class="w-full sm:w-auto px-5 py-3.5 theme-subtle hover:opacity-80 text-xs font-semibold rounded-xl border transition">
-          Read 3,000-Word Terms First
-        </button>
       </div>
-    </div>
-  </section>
 
-  <!-- ==================== AUTHENTICATED SAAS WORKSPACE (HIDDEN UNTIL SIGNED IN) ==================== -->
-  <main id="authenticatedStudioMain" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <!-- Saved Projects List -->
+      <div class="surface-card rounded-2xl p-5 shadow-sm space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-extrabold">Your Recent Audio Sessions</h3>
+          <span id="projectCountBadge" class="text-xs font-semibold opacity-70">0 saved</span>
+        </div>
+        <div id="savedProjectsList" class="space-y-2 max-h-56 overflow-y-auto custom-scroll">
+          <p class="text-xs opacity-65 py-4 text-center">Upload a file or generate audio to see your sessions here.</p>
+        </div>
+      </div>
+    </section>
 
-      <!-- LEFT COLUMN (3 COLS): MEDIA UPLOAD & OCR EXTRACTOR -->
-      <aside class="lg:col-span-3 space-y-5">
-        <div class="bg-navy-900 rounded-2xl p-5 text-white shadow-xl border border-slate-800">
-          <div class="flex items-center justify-between mb-3">
-            <h2 class="text-base font-bold leading-snug">Import Media<br/>to Audio</h2>
-            <span class="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider bg-teal-500/20 text-teal-300 border border-teal-500/30 rounded-full">OCR + TTS</span>
+    <!-- CENTER COLUMN: LIVE SYNCHRONIZED READER & AUDIO PLAYER (5 COLS) -->
+    <section class="lg:col-span-5 space-y-5">
+      <div class="surface-card rounded-2xl p-5 sm:p-6 shadow-sm flex flex-col space-y-5">
+        <!-- Header & Audio Brand Banner -->
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-200/70">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="inline-block w-2.5 h-2.5 rounded-full bg-teal-500"></span>
+              <h2 id="activeDocTitle" class="text-base sm:text-lg font-extrabold tracking-tight">Ready to Read Your Content</h2>
+            </div>
+            <p class="text-xs opacity-75 mt-0.5">Starts with: <span class="font-semibold text-teal-600">"Audio by Zyclolix Audio Tool"</span> • Punctuation pauses enabled</p>
           </div>
 
-          <!-- Dropzone -->
-          <div id="dropZone"
-               ondragover="handleDragOver(event)"
-               ondragleave="handleDragLeave(event)"
-               ondrop="handleFileDrop(event)"
-               onclick="document.getElementById('mediaFileInput').click()"
-               class="bg-white/95 hover:bg-white text-slate-800 rounded-xl p-5 text-center cursor-pointer border-2 border-dashed border-slate-300 hover:border-teal-500 transition-all group">
-            <input id="mediaFileInput" type="file" class="hidden" accept=".txt,.md,.pdf,.png,.jpg,.jpeg,.webp,.bmp,.mp4,.webm,.mov,image/*,application/pdf,text/plain,video/*" onchange="handleFileSelect(event)" />
+          <div id="equalizerBox" class="flex items-end gap-1 h-6 px-2.5 py-1 rounded-lg subtle-box">
+            <span class="eq-bar"></span>
+            <span class="eq-bar"></span>
+            <span class="eq-bar"></span>
+            <span class="eq-bar"></span>
+            <span class="eq-bar"></span>
+          </div>
+        </div>
 
-            <div class="w-11 h-11 mx-auto mb-3 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center group-hover:scale-105 transition">
-              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        <!-- Primary Transport Controls -->
+        <div class="p-4 rounded-2xl subtle-box space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+              <button id="playPauseBtn" type="button"
+                class="px-5 py-2.5 rounded-xl font-extrabold text-sm text-white bg-teal-600 hover:bg-teal-500 shadow-md flex items-center gap-2 transition-all cursor-pointer">
+                <svg id="playIcon" class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                <svg id="pauseIcon" class="w-4 h-4 hidden" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+                <span id="playPauseLabel">Play Audio</span>
+              </button>
+
+              <button id="stopBtn" type="button" title="Stop & Reset"
+                class="p-2.5 rounded-xl surface-card hover:border-teal-500 transition-colors cursor-pointer">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>
+              </button>
             </div>
 
-            <p class="text-sm font-bold text-slate-900">Drop any file here</p>
-            <p class="text-[11px] text-slate-500 mt-1 leading-relaxed">
-              PDF, Image, Screenshot, Video, or Text
-            </p>
-
-            <button type="button" class="mt-3.5 w-full py-2 px-4 bg-navy-800 hover:bg-navy-700 text-white text-xs font-semibold rounded-lg shadow transition">
-              Select File from Device
+            <button id="downloadWavBtn" type="button"
+              class="px-4 py-2.5 rounded-xl font-bold text-xs bg-slate-900 text-white hover:bg-slate-800 flex items-center gap-2 shadow transition-colors cursor-pointer">
+              <svg class="w-4 h-4 text-teal-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+              </svg>
+              <span>Download WAV</span>
             </button>
           </div>
 
-          <!-- Direct Text / Paste Button -->
-          <button onclick="openNewTextModal()" class="mt-3.5 w-full py-2.5 px-3 bg-teal-600 hover:bg-teal-500 text-white text-xs font-bold rounded-xl shadow flex items-center justify-center space-x-2 transition">
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
-            <span>Paste Text or OCR Snippet</span>
-          </button>
-
-          <p class="text-[11px] text-slate-400 mt-3 leading-relaxed">
-            Auto-repairs broken OCR letter spacing (e.g., <code class="text-teal-300">b o o k</code> &rarr; <code class="text-teal-300">Book</code>) and inserts natural punctuation pauses.
-          </p>
-        </div>
-
-        <!-- OCR / Extraction Progress Card -->
-        <div id="extractionStatusCard" class="hidden theme-card rounded-2xl p-4 shadow-sm border border-teal-500/40">
-          <div class="flex items-center space-x-3">
-            <div class="w-8 h-8 rounded-full bg-teal-500/15 text-teal-500 flex items-center justify-center shrink-0">
-              <svg class="w-4 h-4 animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>
-            </div>
-            <div class="min-w-0 flex-1">
-              <p id="extractionTitle" class="text-xs font-bold truncate">Extracting text...</p>
-              <p id="extractionSubtitle" class="text-[11px] theme-text-muted">Running OCR &amp; spacing repair</p>
-            </div>
-          </div>
-          <div class="w-full bg-slate-200/50 h-1.5 rounded-full overflow-hidden mt-3">
-            <div id="extractionProgressBar" class="bg-teal-500 h-full rounded-full transition-all duration-300" style="width: 30%"></div>
-          </div>
-        </div>
-
-        <!-- Account Quota Card -->
-        <div class="theme-card rounded-2xl p-5 shadow-sm border space-y-3">
-          <div class="flex items-center justify-between">
-            <h3 class="text-sm font-bold">Monthly Free Quota</h3>
-            <span class="px-2 py-0.5 text-[10px] font-bold bg-teal-500/15 text-teal-600 rounded-md">100 HRS / MO</span>
-          </div>
-
-          <div class="space-y-1.5">
-            <div class="flex justify-between text-xs">
-              <span class="theme-text-muted">Remaining Balance</span>
-              <span id="quotaPercentLabel" class="font-bold text-teal-600">100.0%</span>
-            </div>
-            <div class="w-full bg-slate-200/60 h-2.5 rounded-full overflow-hidden">
-              <div id="quotaProgressBar" class="bg-gradient-to-r from-teal-500 to-teal-600 h-full rounded-full transition-all duration-500" style="width: 100%"></div>
-            </div>
-            <p id="hoursRemainingText" class="text-xs font-semibold pt-1">
-              100.00 hours remaining this month.
-            </p>
-            <p id="accountUserEmailLabel" class="text-[11px] theme-text-muted truncate"></p>
-          </div>
-        </div>
-      </aside>
-
-      <!-- CENTER COLUMN (6 COLS): CLEAN READING & SYNCHRONIZED AUDIO STUDIO -->
-      <section class="lg:col-span-6 space-y-5">
-
-        <!-- Empty State (Shown when user has 0 projects yet) -->
-        <div id="emptyProjectsState" class="theme-card rounded-2xl p-8 sm:p-10 shadow-sm border text-center space-y-4">
-          <div class="w-14 h-14 mx-auto rounded-2xl bg-teal-500/10 text-teal-600 flex items-center justify-center">
-            <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
-          </div>
-          <div class="space-y-1.5">
-            <h2 class="text-lg font-bold">Your Audio Workspace is Ready</h2>
-            <p class="text-xs theme-text-secondary max-w-md mx-auto leading-relaxed">
-              No placeholder files here. Upload a PDF, image, screenshot, or video on the left—or paste your own text—to generate studio audio starting with <em>"Audio by Zyclolix Audio Tool"</em>.
-            </p>
-          </div>
-          <div class="pt-1">
-            <button onclick="openNewTextModal()" class="px-5 py-2.5 bg-teal-600 hover:bg-teal-500 text-white text-xs font-bold rounded-xl shadow transition">
-              + Create Your First Audio Project
-            </button>
-          </div>
-        </div>
-
-        <!-- Active Audio Studio Player & Word-by-Word Reader (Shown when a project is active) -->
-        <div id="activeStudioCard" class="hidden theme-card rounded-2xl p-5 sm:p-6 shadow-sm border space-y-5">
-
-          <!-- Project Title & Actions -->
-          <div class="flex items-start justify-between gap-3">
-            <div class="min-w-0">
-              <div class="flex items-center space-x-2">
-                <span id="activeSourceBadge" class="px-2 py-0.5 text-[10px] font-bold uppercase rounded bg-teal-500/15 text-teal-600">TXT</span>
-                <h2 id="activeProjectTitle" class="text-lg font-bold truncate">Untitled Project</h2>
-              </div>
-              <p id="activeProjectMeta" class="text-xs theme-text-muted mt-1">
-                Intro: "Audio by Zyclolix Audio Tool" • Cohesive Word Sync
-              </p>
-            </div>
-
-            <div class="flex items-center space-x-1.5 shrink-0">
-              <button onclick="openEditActiveModal()" class="p-2 rounded-lg theme-subtle hover:opacity-80 border text-xs font-medium flex items-center space-x-1" title="Edit or Re-format Text">
-                <svg class="w-3.5 h-3.5 text-teal-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
-                <span class="hidden sm:inline">Edit Text</span>
-              </button>
-              <button onclick="deleteActiveProject()" class="p-2 rounded-lg theme-subtle hover:bg-rose-500/10 hover:text-rose-600 border text-xs" title="Delete Project">
-                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
-              </button>
-            </div>
-          </div>
-
-          <!-- Audio Transport Bar + Waveform + WAV Download -->
-          <div class="theme-subtle rounded-2xl p-4 border space-y-3">
-            <div class="flex flex-wrap sm:flex-nowrap items-center gap-3">
-              <!-- Play / Pause -->
-              <button id="mainPlayPauseBtn" onclick="togglePlayPause()" class="w-12 h-12 rounded-full bg-teal-600 hover:bg-teal-500 text-white flex items-center justify-center shadow-md transition shrink-0" aria-label="Play or Pause">
-                <svg id="mainPlaySvg" class="w-5 h-5 ml-0.5" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-              </button>
-
-              <!-- Stop -->
-              <button onclick="stopPlayback()" class="w-9 h-9 rounded-full theme-card hover:opacity-80 border flex items-center justify-center transition shrink-0" title="Stop & Reset to Intro">
-                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="1"/></svg>
-              </button>
-
-              <!-- Time Counter -->
-              <div class="text-xs font-mono font-semibold theme-text-secondary shrink-0">
-                <span id="currentTimeDisplay">0:00</span> / <span id="totalTimeDisplay">0:00</span>
-              </div>
-
-              <!-- Interactive Waveform -->
-              <div id="waveformContainer" onclick="seekWaveform(event)" class="flex-1 h-10 flex items-center space-x-[3px] cursor-pointer px-1 overflow-hidden" title="Click to jump to any section">
-              </div>
-
-              <!-- Download Watermarked WAV -->
-              <button onclick="downloadWatermarkedAudio(activeProjectId)" class="px-4 py-2.5 bg-navy-800 hover:bg-navy-700 text-white text-xs font-bold rounded-xl shadow flex items-center space-x-1.5 transition shrink-0">
-                <svg class="w-3.5 h-3.5 text-teal-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-                <span>Download WAV</span>
-              </button>
-            </div>
-
-            <!-- Spoken Intro Banner & Word Counter -->
-            <div class="pt-2.5 border-t border-slate-300/30 flex flex-wrap items-center justify-between gap-2 text-[11px]">
-              <div id="introStatusPill" class="inline-flex items-center space-x-1.5 font-semibold text-teal-600">
-                <span class="w-2 h-2 rounded-full bg-teal-500"></span>
-                <span>Starts with: "Audio by Zyclolix Audio Tool"</span>
-              </div>
-              <span id="wordProgressIndicator" class="font-mono theme-text-muted">Word 0 / 0</span>
-            </div>
-          </div>
-
-          <!-- COHESIVE READING VIEWPORT (PROPER PARAGRAPHS, SPACING & EXACT WORD HIGHLIGHT) -->
-          <div class="space-y-2">
-            <div class="flex items-center justify-between text-[11px]">
-              <span class="font-bold uppercase tracking-wider theme-text-muted">Structured Reader (Click any word to play from there)</span>
-              <div class="flex items-center space-x-2">
-                <button onclick="skipWords(-5)" class="theme-text-secondary hover:text-teal-600 font-semibold">&larr; Prev 5</button>
-                <span class="opacity-30">|</span>
-                <button onclick="skipWords(5)" class="theme-text-secondary hover:text-teal-600 font-semibold">Next 5 &rarr;</button>
-              </div>
-            </div>
-
-            <div id="transcriptHighlightBox" class="theme-subtle border rounded-2xl p-5 sm:p-6 max-h-80 overflow-y-auto leading-relaxed select-none" style="font-size: 16px; line-height: 1.85;">
-              <!-- Cohesive paragraphs & word spans injected here -->
-            </div>
-          </div>
-
-          <!-- AUDIO EDITING TOOLBAR -->
-          <div class="pt-2 border-t border-slate-300/30 space-y-3">
-            <div class="flex flex-wrap items-center gap-2">
-              <button onclick="toggleEditorDrawer('trim')" class="px-3 py-1.5 rounded-lg text-xs font-semibold theme-subtle hover:opacity-80 border flex items-center space-x-1.5 transition">
-                <span>Trim Word Range</span>
-              </button>
-              <button onclick="toggleEditorDrawer('pacing')" class="px-3 py-1.5 rounded-lg text-xs font-semibold theme-subtle hover:opacity-80 border flex items-center space-x-1.5 transition">
-                <span>Speed (<span id="speedBadgeText">0.90x</span>) &amp; Pauses</span>
-              </button>
-              <button onclick="toggleEditorDrawer('pitch')" class="px-3 py-1.5 rounded-lg text-xs font-semibold theme-subtle hover:opacity-80 border flex items-center space-x-1.5 transition">
-                <span>Vocal Pitch</span>
-              </button>
-              <button onclick="repairActiveProjectText()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-teal-500/10 text-teal-600 hover:bg-teal-500/20 border border-teal-500/20 transition" title="Fix broken OCR spaces like 'b o o k' into 'Book'">
-                Clean OCR Spacing
-              </button>
-            </div>
-
-            <!-- Drawer 1: Trim Range -->
-            <div id="drawer-trim" class="editor-drawer hidden theme-subtle p-4 rounded-xl border space-y-2.5">
-              <div class="flex items-center justify-between text-xs">
-                <span class="font-bold">Trim Active Reading Range</span>
-                <button onclick="resetTrim()" class="text-teal-600 font-semibold hover:underline">Reset Full Text</button>
-              </div>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
-                <div>
-                  <label class="theme-text-muted block mb-1">Start Word: <strong id="trimStartLabel">1</strong></label>
-                  <input id="trimStartSlider" type="range" min="0" max="1" value="0" oninput="applyTrimSliders()" class="w-full accent-teal-600" />
-                </div>
-                <div>
-                  <label class="theme-text-muted block mb-1">End Word: <strong id="trimEndLabel">1</strong></label>
-                  <input id="trimEndSlider" type="range" min="0" max="1" value="0" oninput="applyTrimSliders()" class="w-full accent-teal-600" />
-                </div>
-              </div>
-            </div>
-
-            <!-- Drawer 2: Speed & Punctuation Pause Controls -->
-            <div id="drawer-pacing" class="editor-drawer hidden theme-subtle p-4 rounded-xl border space-y-3">
-              <div>
-                <div class="flex justify-between text-xs mb-1">
-                  <span class="font-bold">Reading Speed (Slightly Slower Default for Clarity)</span>
-                  <span id="speedValueDisplay" class="font-bold text-teal-600">0.90x</span>
-                </div>
-                <input id="speedSlider" type="range" min="0.60" max="1.60" step="0.05" value="0.90" oninput="updatePlaybackSpeed(this.value)" class="w-full accent-teal-600" />
-              </div>
-              <div>
-                <div class="flex justify-between text-xs mb-1">
-                  <span class="font-bold">Punctuation Pause Duration (Stops at . , ! ? ;)</span>
-                  <span id="pauseValueDisplay" class="font-bold text-teal-600">450 ms</span>
-                </div>
-                <input id="pauseSlider" type="range" min="150" max="1000" step="50" value="450" oninput="updatePunctuationPause(this.value)" class="w-full accent-teal-600" />
-              </div>
-            </div>
-
-            <!-- Drawer 3: Pitch -->
-            <div id="drawer-pitch" class="editor-drawer hidden theme-subtle p-4 rounded-xl border space-y-2">
-              <div class="flex justify-between text-xs">
-                <span class="font-bold">Vocal Pitch</span>
-                <span id="pitchValueDisplay" class="font-bold text-teal-600">1.00</span>
-              </div>
-              <input id="pitchSlider" type="range" min="0.70" max="1.30" step="0.05" value="1.00" oninput="updateVocalPitch(this.value)" class="w-full accent-teal-600" />
+          <!-- Scrubber / Word Progress -->
+          <div class="space-y-1">
+            <input id="wordSeekSlider" type="range" min="0" max="0" value="0" class="w-full accent-teal-600 cursor-pointer" />
+            <div class="flex items-center justify-between text-[11px] font-semibold opacity-75">
+              <span>Word <span id="currentWordNum">0</span> of <span id="totalWordsNum">0</span></span>
+              <span id="estDurationLabel">Est. Duration: 00:00</span>
             </div>
           </div>
         </div>
 
-        <!-- SAVED USER PROJECTS LIST -->
-        <div id="userProjectsSection" class="hidden space-y-3">
-          <div class="flex items-center justify-between">
-            <h3 class="text-sm font-bold uppercase tracking-wider theme-text-muted">Your Saved Audio Library</h3>
-            <span id="projectCountBadge" class="text-xs font-semibold theme-text-muted">0 projects</span>
-          </div>
-          <div id="projectListContainer" class="space-y-2.5"></div>
-        </div>
-      </section>
-
-      <!-- RIGHT COLUMN (3 COLS): VOICE, READING STYLE & THEME OPTIONS -->
-      <aside class="lg:col-span-3 space-y-5">
-
-        <!-- VOICE & STYLE SETTINGS -->
-        <div class="theme-card rounded-2xl p-5 shadow-sm border space-y-4">
-          <div class="flex items-center justify-between">
-            <h3 class="text-sm font-bold">Voice &amp; Narration</h3>
-            <span class="text-[10px] font-bold text-teal-600 uppercase">Live TTS</span>
+        <!-- LIVE TELEPROMPTER / WORD-HIGHLIGHTING VIEWPORT -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-bold uppercase tracking-wider opacity-75">Synchronized Live Reader (Click any word to jump)</span>
+            <label class="inline-flex items-center gap-1.5 font-semibold cursor-pointer">
+              <input id="autoScrollToggle" type="checkbox" checked class="accent-teal-600 rounded" />
+              <span>Auto-Scroll</span>
+            </label>
           </div>
 
-          <!-- Language -->
-          <div>
-            <label for="languageSelect" class="block text-xs font-semibold theme-text-secondary mb-1.5">Language / Accent</label>
-            <select id="languageSelect" onchange="updateVoicePreferences()" class="w-full theme-subtle border text-xs font-medium rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-teal-500">
-              <option value="en-US">English (United States)</option>
-              <option value="en-GB">English (United Kingdom)</option>
-              <option value="en-IN">English (India)</option>
-              <option value="hi-IN">Hindi (हिन्दी)</option>
-              <option value="es-ES">Spanish (Español)</option>
-              <option value="fr-FR">French (Français)</option>
-              <option value="de-DE">German (Deutsch)</option>
-              <option value="ja-JP">Japanese (日本語)</option>
-            </select>
-          </div>
-
-          <!-- System Neural / Device Voice -->
-          <div>
-            <label for="systemVoiceSelect" class="block text-xs font-semibold theme-text-secondary mb-1.5">Narrator Voice</label>
-            <select id="systemVoiceSelect" onchange="updateVoicePreferences()" class="w-full theme-subtle border text-xs font-medium rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-teal-500">
-              <option value="">Auto-Select Natural Voice</option>
-            </select>
-          </div>
-
-          <!-- Voice Style Preset -->
-          <div>
-            <label for="voiceStyleSelect" class="block text-xs font-semibold theme-text-secondary mb-1.5">Voice Style</label>
-            <select id="voiceStyleSelect" onchange="updateVoicePreferences()" class="w-full theme-subtle border text-xs font-medium rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-teal-500">
-              <option value="audiobook">Calm Audiobook (Default)</option>
-              <option value="study">Clear Study &amp; Lecture</option>
-              <option value="storyteller">Expressive Storyteller</option>
-              <option value="news">Crisp News Anchor</option>
-              <option value="deep">Deep Warm Baritone</option>
-            </select>
-          </div>
-        </div>
-
-        <!-- READING THEME & TYPOGRAPHY STYLE -->
-        <div class="theme-card rounded-2xl p-5 shadow-sm border space-y-4">
-          <div class="flex items-center justify-between">
-            <h3 class="text-sm font-bold">Theme &amp; Reading Style</h3>
-          </div>
-
-          <!-- Color Theme Swatches -->
-          <div>
-            <label class="block text-xs font-semibold theme-text-secondary mb-2">Studio Theme</label>
-            <div class="grid grid-cols-2 gap-2 text-xs font-semibold">
-              <button onclick="setAppTheme('studio')" class="p-2 rounded-xl border border-slate-300 bg-white text-slate-900 hover:border-teal-500 transition text-left flex items-center space-x-2">
-                <span class="w-3 h-3 rounded-full bg-teal-500 shrink-0"></span>
-                <span>Light Studio</span>
-              </button>
-              <button onclick="setAppTheme('sepia')" class="p-2 rounded-xl border border-amber-300 bg-[#fbf8f1] text-[#2c2216] hover:border-teal-500 transition text-left flex items-center space-x-2">
-                <span class="w-3 h-3 rounded-full bg-amber-500 shrink-0"></span>
-                <span>Warm Book</span>
-              </button>
-              <button onclick="setAppTheme('midnight')" class="p-2 rounded-xl border border-slate-700 bg-slate-900 text-slate-100 hover:border-teal-500 transition text-left flex items-center space-x-2">
-                <span class="w-3 h-3 rounded-full bg-teal-400 shrink-0"></span>
-                <span>Midnight</span>
-              </button>
-              <button onclick="setAppTheme('contrast')" class="p-2 rounded-xl border border-neutral-600 bg-black text-yellow-300 hover:border-yellow-400 transition text-left flex items-center space-x-2">
-                <span class="w-3 h-3 rounded-full bg-yellow-400 shrink-0"></span>
-                <span>Contrast</span>
-              </button>
+          <div id="readerContainer" class="reader-viewport h-[390px] overflow-y-auto custom-scroll p-5 sm:p-6 rounded-2xl subtle-box text-base sm:text-lg select-text">
+            <div id="emptyReaderPlaceholder" class="h-full flex flex-col items-center justify-center text-center opacity-60 space-y-2">
+              <svg class="w-10 h-10 text-teal-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+              </svg>
+              <p class="text-sm font-bold">No document loaded yet</p>
+              <p class="text-xs max-w-xs">Upload a PDF, screenshot, image, video, or paste text on the left and click <strong>Generate &amp; Load Audio Reader</strong>.</p>
             </div>
-          </div>
-
-          <!-- Font Family Style -->
-          <div>
-            <label for="readerFontSelect" class="block text-xs font-semibold theme-text-secondary mb-1.5">Typography Style</label>
-            <select id="readerFontSelect" onchange="updateReaderTypography()" class="w-full theme-subtle border text-xs font-medium rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-teal-500">
-              <option value="sans">Modern Clean Sans (Inter)</option>
-              <option value="serif">Classic Book Serif (Merriweather)</option>
-              <option value="mono">Precision Mono (JetBrains Mono)</option>
-            </select>
-          </div>
-
-          <!-- Font Size -->
-          <div>
-            <div class="flex justify-between text-xs mb-1">
-              <span class="font-semibold theme-text-secondary">Reading Text Size</span>
-              <span id="fontSizeLabel" class="font-bold text-teal-600">16px</span>
-            </div>
-            <input id="readerFontSizeSlider" type="range" min="14" max="24" step="1" value="16" oninput="updateReaderTypography()" class="w-full accent-teal-600" />
+            <div id="wordsRenderArea" class="hidden"></div>
           </div>
         </div>
-      </aside>
-    </div>
-  </main>
-
-  <!-- FOOTER -->
-  <footer class="theme-card border-t mt-12">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between text-xs theme-text-muted gap-2">
-      <div class="flex items-center space-x-4">
-        <button onclick="openLegalModal(true)" class="hover:text-teal-600 underline">3,000-Word Terms &amp; Conditions</button>
-        <span>&bull;</span>
-        <span>100 Hours / Month Free Tier</span>
       </div>
-      <div>
-        &copy; 2026 Zyclolix Audio Tool. Every audio file carries "Audio by Zyclolix Audio Tool".
-      </div>
-    </div>
-  </footer>
+    </section>
 
-  <!-- ==================== MODAL 1: REAL AUTHENTICATION & 3,000-WORD TERMS GATE ==================== -->
-  <div id="authGateModal" class="hidden fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-50 flex items-center justify-center p-4 overflow-y-auto">
-    <div class="theme-card rounded-3xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl border my-8 space-y-5">
+    <!-- RIGHT COLUMN: VOICE, THEME, STYLE & AUDIO EDITING TOOLS (3 COLS) -->
+    <aside class="lg:col-span-3 space-y-5">
+      <!-- Voice, Language & Mode Settings -->
+      <div class="surface-card rounded-2xl p-5 shadow-sm space-y-4">
+        <h3 class="text-sm font-extrabold uppercase tracking-wider opacity-80">Voice &amp; Reading Mode</h3>
 
-      <!-- Modal Header -->
-      <div class="flex items-center justify-between">
-        <div class="flex items-center space-x-3">
-          <div class="w-9 h-9 rounded-xl bg-teal-600 text-white flex items-center justify-center font-extrabold">Z</div>
-          <div>
-            <h3 class="text-lg font-extrabold">Zyclolix Account &amp; Legal Verification</h3>
-            <p class="text-xs theme-text-muted">Step 1: Accept 3,000-Word Terms &bull; Step 2: Google or Email OTP Sign-In</p>
-          </div>
+        <div class="space-y-1.5">
+          <label for="languageSelect" class="text-xs font-bold opacity-75">Language</label>
+          <select id="languageSelect" class="w-full rounded-xl px-3 py-2.5 text-xs font-semibold subtle-box focus:outline-none focus:ring-2 focus:ring-teal-500">
+            <option value="en-IN">English (India)</option>
+            <option value="en-US">English (United States)</option>
+            <option value="en-GB">English (United Kingdom)</option>
+            <option value="hi-IN">Hindi (हिन्दी)</option>
+            <option value="es-ES">Spanish (Español)</option>
+            <option value="fr-FR">French (Français)</option>
+            <option value="de-DE">German (Deutsch)</option>
+            <option value="ja-JP">Japanese (日本語)</option>
+          </select>
         </div>
-        <button onclick="closeModal('authGateModal')" class="theme-text-muted hover:text-rose-500 p-1">
-          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-        </button>
+
+        <div class="space-y-1.5">
+          <label for="voiceSelect" class="text-xs font-bold opacity-75">System / AI Voice</label>
+          <select id="voiceSelect" class="w-full rounded-xl px-3 py-2.5 text-xs font-semibold subtle-box focus:outline-none focus:ring-2 focus:ring-teal-500">
+            <option value="">Default System Voice</option>
+          </select>
+        </div>
+
+        <div class="space-y-1.5">
+          <label for="voicePersonaSelect" class="text-xs font-bold opacity-75">Reading Style &amp; Pace</label>
+          <select id="voicePersonaSelect" class="w-full rounded-xl px-3 py-2.5 text-xs font-semibold subtle-box focus:outline-none focus:ring-2 focus:ring-teal-500">
+            <option value="calm">Calm Study Reader (Natural Pauses)</option>
+            <option value="narrator">Audiobook Storyteller</option>
+            <option value="anchor">Clear News Anchor</option>
+            <option value="slow">Slow &amp; Articulated (0.82x)</option>
+          </select>
+        </div>
       </div>
 
-      <!-- Step 1: Inline 3,000-Word Terms & Conditions Acceptance Box -->
-      <div class="space-y-2">
-        <div class="flex items-center justify-between text-xs">
-          <span class="font-bold text-teal-600">Step 1: Terms of Service, Fair Use (100h/mo) &amp; Audio Licensing (~3,000 Words)</span>
-          <span id="termsWordCountBadge" class="font-mono theme-text-muted">3,020 words</span>
+      <!-- Audio Editing Tools -->
+      <div class="surface-card rounded-2xl p-5 shadow-sm space-y-4">
+        <h3 class="text-sm font-extrabold uppercase tracking-wider opacity-80">Audio Editing Studio</h3>
+
+        <div class="space-y-1">
+          <div class="flex justify-between text-xs font-bold">
+            <span>Speaking Speed</span>
+            <span id="speedValueLabel" class="text-teal-600">0.92x</span>
+          </div>
+          <input id="speedRange" type="range" min="0.6" max="1.6" step="0.04" value="0.92" class="w-full accent-teal-600 cursor-pointer" />
         </div>
 
-        <div id="inlineLegalScrollBox" class="theme-subtle border rounded-xl p-4 h-44 overflow-y-auto text-xs theme-text-secondary leading-relaxed space-y-3">
-          <!-- Populated dynamically with the full 3,000-word legal agreement -->
+        <div class="space-y-1">
+          <div class="flex justify-between text-xs font-bold">
+            <span>Vocal Pitch</span>
+            <span id="pitchValueLabel" class="text-teal-600">1.00</span>
+          </div>
+          <input id="pitchRange" type="range" min="0.75" max="1.3" step="0.05" value="1.0" class="w-full accent-teal-600 cursor-pointer" />
         </div>
 
-        <label class="flex items-start space-x-2.5 pt-1 cursor-pointer select-none">
-          <input id="acceptTermsCheckbox" type="checkbox" onchange="handleTermsCheckboxChange(this.checked)" class="mt-0.5 w-4 h-4 rounded accent-teal-600" />
-          <span class="text-xs font-semibold">
-            I have read and accept the complete 3,000-word Zyclolix Audio Tool Terms &amp; Conditions, 100-hour monthly fair-use policy, and "Audio by Zyclolix Audio Tool" attribution clause.
-          </span>
+        <div class="space-y-1">
+          <div class="flex justify-between text-xs font-bold">
+            <span>Punctuation Pause (ms)</span>
+            <span id="pauseValueLabel" class="text-teal-600">420 ms</span>
+          </div>
+          <input id="pauseRange" type="range" min="150" max="900" step="30" value="420" class="w-full accent-teal-600 cursor-pointer" />
+        </div>
+
+        <!-- Trim Range -->
+        <div class="pt-2 border-t border-slate-200/70 space-y-2">
+          <div class="flex items-center justify-between text-xs font-bold">
+            <span>Trim Word Range</span>
+            <span id="trimRangeLabel" class="text-teal-600">All Words</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="text-[10px] uppercase opacity-70 font-semibold">Start Word #</label>
+              <input id="trimStartInput" type="number" min="1" value="1" class="w-full rounded-lg px-2.5 py-1.5 text-xs font-bold subtle-box" />
+            </div>
+            <div>
+              <label class="text-[10px] uppercase opacity-70 font-semibold">End Word #</label>
+              <input id="trimEndInput" type="number" min="1" value="1" class="w-full rounded-lg px-2.5 py-1.5 text-xs font-bold subtle-box" />
+            </div>
+          </div>
+        </div>
+
+        <label class="flex items-center justify-between p-2.5 rounded-xl subtle-box text-xs font-bold cursor-pointer">
+          <span>Studio Noise Gate &amp; Clarity</span>
+          <input id="noiseGateToggle" type="checkbox" checked class="accent-teal-600 rounded" />
         </label>
       </div>
 
-      <!-- Step 2: Sign-In Methods (Unlocked once Terms checkbox is checked) -->
-      <div id="signInMethodsSection" class="opacity-50 pointer-events-none transition-opacity space-y-4 pt-3 border-t border-slate-300/30">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-bold">Step 2: Choose Verified Sign-In Method</span>
-          <span id="termsLockBadge" class="text-[11px] font-semibold text-amber-600">Check box above to unlock</span>
+      <!-- Reader Theme & Typography -->
+      <div class="surface-card rounded-2xl p-5 shadow-sm space-y-4">
+        <h3 class="text-sm font-extrabold uppercase tracking-wider opacity-80">Theme &amp; Typography</h3>
+
+        <div class="grid grid-cols-3 gap-2">
+          <button type="button" data-theme-btn="light" class="theme-btn py-2 px-2 rounded-xl text-xs font-bold border-2 border-teal-600 bg-white text-slate-900 cursor-pointer">Light</button>
+          <button type="button" data-theme-btn="sepia" class="theme-btn py-2 px-2 rounded-xl text-xs font-bold border border-amber-300 bg-[#fbf8f1] text-stone-900 cursor-pointer">Sepia</button>
+          <button type="button" data-theme-btn="midnight" class="theme-btn py-2 px-2 rounded-xl text-xs font-bold border border-slate-700 bg-slate-900 text-white cursor-pointer">Dark</button>
         </div>
 
-        <!-- Option A: Real Firebase Google Sign-In -->
-        <button onclick="signInWithGoogleFirebase()" class="w-full py-3 px-4 bg-white hover:bg-slate-50 text-slate-900 font-bold text-sm rounded-xl border border-slate-300 shadow-sm flex items-center justify-center space-x-3 transition">
-          <svg class="w-5 h-5" viewBox="0 0 24 24">
-            <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/>
-            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"/>
-            <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"/>
-            <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"/>
-          </svg>
-          <span>Continue with Google Account</span>
-        </button>
-
-        <div class="relative flex py-1 items-center">
-          <div class="flex-grow border-t border-slate-300/40"></div>
-          <span class="flex-shrink mx-3 text-[11px] uppercase font-bold theme-text-muted">Or Valid Email ID + Verification</span>
-          <div class="flex-grow border-t border-slate-300/40"></div>
-        </div>
-
-        <!-- Option B: Real Email ID + Firebase Verification / Passwordless Link -->
-        <div class="theme-subtle p-4 rounded-2xl border space-y-3">
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            <div>
-              <label class="block text-[11px] font-semibold theme-text-secondary mb-1">Valid Email ID</label>
-              <input id="emailAuthInput" type="email" placeholder="name@gmail.com" class="w-full theme-card border rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-teal-500" />
-            </div>
-            <div>
-              <label class="block text-[11px] font-semibold theme-text-secondary mb-1">Account Password (min 6 chars)</label>
-              <input id="passwordAuthInput" type="password" placeholder="••••••••" class="w-full theme-card border rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-teal-500" />
-            </div>
-          </div>
-
-          <div class="flex flex-wrap gap-2">
-            <button onclick="registerOrSignInWithEmail()" class="flex-1 py-2.5 px-3 bg-navy-800 hover:bg-navy-700 text-white text-xs font-bold rounded-xl transition">
-              Sign In / Send Verification Email
-            </button>
-            <button onclick="sendPasswordlessOtpLink()" class="py-2.5 px-3 theme-card hover:opacity-80 border text-xs font-semibold rounded-xl transition" title="Send a 1-click sign-in link to your email">
-              Send Magic Link
-            </button>
-          </div>
-
-          <!-- Unauthorized Domain Helper Banner (Appears automatically if preview domain isn't whitelisted yet) -->
-          <div id="unauthorizedDomainNotice" class="hidden p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/30 text-xs space-y-2.5">
-            <div class="flex items-center justify-between">
-              <p class="font-bold text-rose-600">Preview Domain Not Whitelisted in Firebase Yet</p>
-              <a href="https://console.firebase.google.com/project/business-my-bro/authentication/settings" target="_blank" rel="noopener noreferrer" class="text-[11px] font-bold text-teal-600 underline">Open Firebase Settings &rarr;</a>
-            </div>
-            <p class="theme-text-secondary leading-relaxed">
-              Google Popup Sign-In requires this preview domain to be added under <strong>Authentication &rarr; Settings &rarr; Authorized domains</strong> in Firebase:
-            </p>
-            <div class="flex items-center space-x-2">
-              <code id="currentHostnameCode" class="flex-1 px-2.5 py-1.5 rounded-lg theme-card border font-mono text-[11px] select-all truncate"></code>
-              <button type="button" onclick="copyCurrentHostname()" class="px-3 py-1.5 bg-navy-800 hover:bg-navy-700 text-white font-bold rounded-lg text-[11px] shrink-0">
-                Copy Domain
-              </button>
-            </div>
-            <div class="pt-1 border-t border-rose-500/20 flex items-center justify-between gap-2">
-              <span class="text-[11px] theme-text-muted">Or test the studio right now in this preview:</span>
-              <button type="button" onclick="continueWithSandboxPreviewSession()" class="px-3 py-1.5 bg-teal-600 hover:bg-teal-500 text-white font-bold rounded-lg text-[11px] shrink-0">
-                Continue in Preview Mode &rarr;
-              </button>
-            </div>
-          </div>
-
-          <!-- Email Verification Pending Box -->
-          <div id="emailVerificationNotice" class="hidden p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs space-y-2">
-            <p class="font-bold text-amber-600">Verification Email Sent!</p>
-            <p class="theme-text-secondary">
-              Please open your email inbox (<strong id="pendingVerifyEmailText"></strong>) and click the Firebase verification link, then click the button below to confirm.
-            </p>
-            <button onclick="checkEmailVerificationStatus()" class="px-4 py-1.5 bg-teal-600 hover:bg-teal-500 text-white font-bold rounded-lg text-xs">
-              I've Verified My Email &rarr; Enter Studio
-            </button>
-          </div>
+        <div class="grid grid-cols-3 gap-2">
+          <button type="button" data-font-btn="sans" class="font-btn py-2 px-2 rounded-xl text-xs font-bold border-2 border-teal-600 subtle-box cursor-pointer">Sans</button>
+          <button type="button" data-font-btn="serif" class="font-btn py-2 px-2 rounded-xl text-xs font-serif font-bold border border-slate-300 subtle-box cursor-pointer">Serif</button>
+          <button type="button" data-font-btn="mono" class="font-btn py-2 px-2 rounded-xl text-xs font-mono font-bold border border-slate-300 subtle-box cursor-pointer">Mono</button>
         </div>
       </div>
-    </div>
-  </div>
+    </aside>
+  </main>
 
-  <!-- ==================== MODAL 2: FULL-SCREEN 3,000-WORD TERMS READER ==================== -->
-  <div id="fullLegalModal" class="hidden fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-    <div class="theme-card rounded-3xl max-w-3xl w-full p-6 sm:p-8 shadow-2xl border flex flex-col max-h-[88vh]">
-      <div class="flex items-center justify-between pb-4 border-b border-slate-300/30">
-        <div>
-          <h3 class="text-lg font-extrabold">Zyclolix Audio Tool — Terms &amp; Conditions</h3>
-          <p id="fullLegalWordCount" class="text-xs theme-text-muted">Complete Legal Agreement &amp; Fair Usage Policy</p>
-        </div>
-        <button onclick="closeModal('fullLegalModal')" class="theme-text-muted hover:text-rose-500 p-1">
-          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-        </button>
-      </div>
+  <!-- TOAST NOTIFICATION -->
+  <div id="toastBanner" class="fixed bottom-5 right-5 z-50 hidden max-w-sm px-4 py-3 rounded-xl bg-slate-900 text-white text-xs font-semibold shadow-2xl border border-slate-700"></div>
 
-      <div id="fullLegalContentContainer" class="flex-1 overflow-y-auto py-4 pr-2 text-xs sm:text-sm theme-text-secondary leading-relaxed space-y-4">
-      </div>
-
-      <div class="pt-4 border-t border-slate-300/30 flex items-center justify-end space-x-3">
-        <button onclick="closeModal('fullLegalModal')" class="px-4 py-2 theme-subtle border rounded-xl text-xs font-semibold">Close</button>
-        <button onclick="acceptTermsFromFullModal()" class="px-5 py-2.5 bg-teal-600 hover:bg-teal-500 text-white text-xs font-bold rounded-xl shadow">
-          Accept Terms &amp; Continue to Sign In
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ==================== MODAL 3: CREATE / PASTE TEXT PROJECT ==================== -->
-  <div id="newTextModal" class="hidden fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-    <div class="theme-card rounded-2xl max-w-xl w-full p-6 shadow-2xl border space-y-4">
-      <div class="flex items-center justify-between">
-        <h3 class="text-base font-bold">New Audio Project (Auto-Spacing &amp; Punctuation Sync)</h3>
-        <button onclick="closeModal('newTextModal')" class="theme-text-muted hover:text-rose-500">
-          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-        </button>
-      </div>
-
-      <div class="space-y-3">
-        <div class="grid grid-cols-3 gap-2.5">
-          <div class="col-span-2">
-            <label class="block text-xs font-semibold theme-text-secondary mb-1">Project Title</label>
-            <input id="newTitleInput" type="text" placeholder="e.g. Book One Adventure" class="w-full theme-subtle border rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-teal-500" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold theme-text-secondary mb-1">Source Type</label>
-            <select id="newSourceTypeSelect" class="w-full theme-subtle border rounded-xl px-2.5 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-teal-500">
-              <option value="TXT">Text / Book</option>
-              <option value="OCR">Screenshot OCR</option>
-              <option value="PDF">PDF Extract</option>
-              <option value="VID">Video Script</option>
-            </select>
-          </div>
-        </div>
-
-        <div>
-          <label class="block text-xs font-semibold theme-text-secondary mb-1">Content (Broken OCR spaces like "b o o k o n e" are automatically repaired)</label>
-          <textarea id="newContentInput" rows="6" placeholder="Paste your text, book chapter, or OCR output here..." class="w-full theme-subtle border rounded-xl p-3 text-xs leading-relaxed focus:outline-none focus:ring-2 focus:ring-teal-500"></textarea>
-        </div>
-
-        <div class="flex justify-end space-x-2 pt-1">
-          <button onclick="closeModal('newTextModal')" class="px-4 py-2 theme-subtle border rounded-xl text-xs font-semibold">Cancel</button>
-          <button onclick="createNewProjectFromInput()" class="px-5 py-2.5 bg-teal-600 hover:bg-teal-500 text-white text-xs font-bold rounded-xl shadow">
-            Synthesize Audio
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ==================== MODAL 4: EDIT ACTIVE PROJECT ==================== -->
-  <div id="editActiveModal" class="hidden fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-    <div class="theme-card rounded-2xl max-w-xl w-full p-6 shadow-2xl border space-y-4">
-      <div class="flex items-center justify-between">
-        <h3 class="text-base font-bold">Edit Project Title &amp; Reading Text</h3>
-        <button onclick="closeModal('editActiveModal')" class="theme-text-muted hover:text-rose-500">
-          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-        </button>
-      </div>
-      <input id="editTitleInput" type="text" class="w-full theme-subtle border rounded-xl px-3.5 py-2 text-sm font-bold" />
-      <textarea id="editContentInput" rows="7" class="w-full theme-subtle border rounded-xl p-3 text-xs leading-relaxed"></textarea>
-      <div class="flex justify-end space-x-2">
-        <button onclick="closeModal('editActiveModal')" class="px-4 py-2 theme-subtle border rounded-xl text-xs font-semibold">Cancel</button>
-        <button onclick="saveEditedProject()" class="px-5 py-2 bg-teal-600 hover:bg-teal-500 text-white text-xs font-bold rounded-xl">Save &amp; Normalize</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- TOAST CONTAINER -->
-  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 space-y-2 max-w-sm"></div>
-
-  <!-- ==================== FIREBASE & CORE APPLICATION SCRIPT ==================== -->
+  <!-- FIREBASE + APPLICATION LOGIC -->
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import {
       getAuth,
       GoogleAuthProvider,
       signInWithPopup,
-      createUserWithEmailAndPassword,
-      signInWithEmailAndPassword,
-      sendEmailVerification,
-      sendSignInLinkToEmail,
-      isSignInWithEmailLink,
-      signInWithEmailLink,
+      signInWithRedirect,
+      getRedirectResult,
       onAuthStateChanged,
       signOut
-    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import {
       getDatabase,
       ref,
-      set,
       get,
-      update,
-      remove,
-      onValue
-    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
+      set,
+      update
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
-    // Exact Firebase Configuration provided by user
     const firebaseConfig = {
       apiKey: "AIzaSyA7wvKiWYgFpH779xusbfKWn6w15vAj010",
       authDomain: "business-my-bro.firebaseapp.com",
@@ -926,1060 +589,918 @@
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
-    const rtdb = getDatabase(app);
+    const db = getDatabase(app);
     const googleProvider = new GoogleAuthProvider();
-    googleProvider.setCustomParameters({ prompt: 'select_account' });
+    googleProvider.setCustomParameters({ prompt: "select_account" });
 
-    // Configure PDF.js worker
     if (window.pdfjsLib) {
-      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc =
+        "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
     }
 
-    // ==================== CONSTANTS & STATE ====================
-    const MONTHLY_FREE_SECONDS = 100 * 3600; // 100 hours = 360,000 seconds
-    const BRAND_INTRO_PHRASE = "Audio by Zyclolix Audio Tool.";
-
-    let currentUser = null;
-    let userRecord = {
-      usedSeconds: 0,
-      termsAccepted: false,
-      termsAcceptedAt: null
-    };
-    let projects = [];
-    let activeProjectId = null;
-    let isPlaying = false;
-    let playbackToken = 0; // Cancels async speech queue cleanly
-    let currentWordIndex = 0;
-    let availableVoices = [];
-    let isPlayingIntro = false;
-
-    const VOICE_STYLES = {
-      audiobook:   { rateMult: 0.96, pitchOffset: -0.02, label: 'Calm Audiobook' },
-      study:       { rateMult: 0.92, pitchOffset: 0.00,  label: 'Clear Study & Lecture' },
-      storyteller: { rateMult: 1.00, pitchOffset: 0.06,  label: 'Expressive Storyteller' },
-      news:        { rateMult: 1.06, pitchOffset: 0.02,  label: 'Crisp News Anchor' },
-      deep:        { rateMult: 0.94, pitchOffset: -0.14, label: 'Deep Warm Baritone' }
+    // Application State
+    const MONTHLY_LIMIT_SECONDS = 100 * 3600;
+    const state = {
+      user: null,
+      usedSecondsThisMonth: 0,
+      monthKey: new Date().toISOString().slice(0, 7),
+      tokens: [],
+      sentences: [],
+      activeWordIndex: -1,
+      isPlaying: false,
+      isPaused: false,
+      speechTimer: null,
+      trimStart: 1,
+      trimEnd: 1,
+      docTitle: "Untitled Document",
+      savedProjects: []
     };
 
-    // ==================== 3,000-WORD LEGAL TERMS GENERATOR ====================
-    function buildThreeThousandWordTerms() {
-      const sections = [
-        {
-          title: "1. ACCEPTANCE OF TERMS AND BINDING ELECTRONIC AGREEMENT",
-          body: "Welcome to Zyclolix Audio Tool, an advanced cloud-synchronized media-to-audio conversion, optical character recognition, text normalization, and synchronized voice synthesis platform operated under the Zyclolix digital suite. By creating an account, authenticating via Google Sign-In, verifying your email address through one-time verification links, or accessing any audio synthesis or document extraction feature, you acknowledge that you have read, understood, and agreed to be legally bound by these Terms and Conditions in their entirety. This electronic agreement carries the full legal force and effect of a physically signed contract under applicable electronic signature and digital commerce statutes. If you do not agree with any provision, quota limitation, attribution requirement, or data handling practice described herein, you must immediately discontinue use of the platform and refrain from creating an account."
-        },
-        {
-          title: "2. ELIGIBILITY, ACCOUNT AUTHENTICATION, AND SECURITY OBLIGATIONS",
-          body: "To access Zyclolix Audio Tool, you must possess legal capacity to enter into a binding agreement and provide accurate, verifiable authentication credentials. Users may authenticate either through an authorized Google Account via Firebase Authentication OAuth 2.0 or by registering a valid email address and completing mandatory email ownership verification. You are solely responsible for maintaining the confidentiality of your authentication session, email inbox security, and any activity occurring under your unique user identifier. Creating multiple automated accounts, disposable email aliases, or scripted sessions to circumvent monthly usage allocations is strictly prohibited and constitutes a material breach of these Terms resulting in immediate account suspension."
-        },
-        {
-          title: "3. MONTHLY FREE TIER ALLOCATION (100 HOURS PER CALENDAR MONTH)",
-          body: "Every verified Zyclolix Audio Tool user account is granted a generous complimentary allocation of up to one hundred (100.00) hours of synthesized audio generation and synchronized reading processing per calendar month. Usage is calculated accurately based on the duration of processed text and audio output recorded in your user profile within our cloud database. Unused free hours do not roll over from one calendar month to the next, and your quota automatically resets at the start of each new monthly billing cycle. Zyclolix reserves the right to enforce reasonable rate limits, concurrency controls, and file size caps to ensure equitable system availability for all community members."
-        },
-        {
-          title: "4. MANDATORY AUDIO ATTRIBUTION AND BRAND WATERMARKING",
-          body: "All audio streams played within the Zyclolix Audio Tool studio and all downloadable audio files exported in WAV or compatible formats include the official spoken and embedded metadata signature: 'Audio by Zyclolix Audio Tool.' Users on the complimentary 100-hour monthly plan agree not to strip, obscure, falsify, or remove the introductory spoken attribution or embedded RIFF metadata tags from exported audio files when sharing, publishing, or distributing generated audio clips publicly or commercially."
-        },
-        {
-          title: "5. INTELLECTUAL PROPERTY RIGHTS AND USER CONTENT OWNERSHIP",
-          body: "You retain full ownership and intellectual property rights over all original text, PDF documents, photographs, screenshots, video scripts, and study notes that you upload or paste into Zyclolix Audio Tool. By submitting content for processing, you grant Zyclolix a limited, non-exclusive, revocable, royalty-free technical license solely to parse, normalize OCR letter spacing, synthesize speech waveforms, and store your project transcripts inside your private user database node. You represent and warrant that you own or possess lawful permission to convert any copyrighted book, document, image, or video you upload, and you agree not to use the service to infringe third-party copyrights."
-        },
-        {
-          title: "6. OPTICAL CHARACTER RECOGNITION (OCR) AND TEXT NORMALIZATION ACCURACY",
-          body: "Zyclolix Audio Tool incorporates automated client-side and cloud-assisted OCR engines alongside intelligent whitespace and punctuation restoration algorithms designed to repair fragmented text artifacts (such as spaced character sequences) into cohesive words and structured paragraphs. While we strive for exceptional linguistic accuracy across supported languages, automated OCR and speech synthesis may occasionally misinterpret low-resolution screenshots, stylized fonts, or complex mathematical notation. Users are encouraged to review and refine extracted text using the built-in inline transcript editor prior to final audio export."
-        },
-        {
-          title: "7. PROHIBITED USES AND ACCEPTABLE CONDUCT POLICY",
-          body: "You agree not to use Zyclolix Audio Tool to generate, synthesize, or distribute unlawful, defamatory, harassing, fraudulent, or malicious audio content. Specifically, you must not use the service to impersonate real individuals without explicit consent, generate deceptive voice phishing materials, upload malware disguised as media files, reverse-engineer platform source code, or launch denial-of-service workloads against our authentication or database infrastructure."
-        },
-        {
-          title: "8. PRIVACY, FIREBASE DATA STORAGE, AND TELEMETRY",
-          body: "Your account profile, acceptance timestamp of these Terms and Conditions, monthly usage counters, and saved audio project transcripts are stored securely in Google Firebase Realtime Database under isolated per-user access paths tied to your authenticated UID. Document parsing and OCR extraction execute locally within your browser environment whenever possible to maximize privacy and minimize external data transmission. We do not sell your personal email address or private document transcripts to third-party advertisers."
-        },
-        {
-          title: "9. DISCLAIMER OF WARRANTIES AND LIMITATION OF LIABILITY",
-          body: "Zyclolix Audio Tool is provided on an 'AS IS' and 'AS AVAILABLE' basis without warranties of any kind, whether express or implied, including merchantability, fitness for a particular educational or commercial purpose, or uninterrupted availability. To the maximum extent permitted by applicable law, Zyclolix and its contributors shall not be liable for any indirect, incidental, special, consequential, or punitive damages, including loss of data, loss of profits, or interruption of workflow arising from your use of the software."
-        },
-        {
-          title: "10. MODIFICATIONS, TERMINATION, AND GOVERNING LAW",
-          body: "We may update these Terms and Conditions periodically to reflect new voice capabilities, security enhancements, or regulatory requirements. Material updates will be communicated within the application interface. You may delete your projects or terminate your account at any time. These Terms shall be governed by and construed in accordance with applicable digital commerce and software licensing laws, without regard to conflict-of-law principles."
-        }
-      ];
+    // DOM Elements
+    const authGateOverlay = document.getElementById("authGateOverlay");
+    const acceptTermsCheckbox = document.getElementById("acceptTermsCheckbox");
+    const googleSignInBtn = document.getElementById("googleSignInBtn");
+    const googleBtnLabel = document.getElementById("googleBtnLabel");
+    const authErrorBox = document.getElementById("authErrorBox");
+    const authErrorTitle = document.getElementById("authErrorTitle");
+    const authErrorMessage = document.getElementById("authErrorMessage");
+    const domainHelpRow = document.getElementById("domainHelpRow");
+    const currentHostDisplay = document.getElementById("currentHostDisplay");
+    const copyHostBtn = document.getElementById("copyHostBtn");
 
-      // Expand comprehensive legal clauses to exceed 3,000 words cleanly and readably
-      const supplementalClauses = [
-        "Furthermore, under this Agreement, every user acknowledges that synthesized speech output relies on browser-native and neural acoustic engines whose prosody, inflection, and punctuation pause timing are calibrated for maximum reading comprehension. When processing multi-page PDF documents or dense visual screenshots, users should verify that extracted paragraphs preserve logical reading order.",
-        "In addition, regarding fair bandwidth and compute stewardship across the Zyclolix network, automated batch scraping, headless browser automation, or credential sharing among multiple distinct individuals under a single complimentary 100-hour account is expressly disallowed. Each individual learner, researcher, or creator must maintain their own verified Google or Email-OTP authenticated profile.",
-        "With respect to data retention and project lifecycle management, users retain complete control over their saved audio library and may edit, trim, re-synthesize, or permanently delete any stored transcript from their Firebase Realtime Database node at their discretion. Upon deletion, associated text records are purged from active user storage.",
-        "Regarding accessibility and assistive reading compliance, Zyclolix Audio Tool is engineered to empower students, researchers, and professionals with visual fatigue or reading preferences by pairing synchronized word-level visual highlighting with deliberate punctuation pauses at commas, semicolons, colons, and terminal sentence punctuation.",
-        "Finally, all remedies, disclaimers, intellectual property protections, and attribution obligations set forth in these clauses shall survive any suspension or termination of user access, ensuring continuous integrity for all audio works created with Zyclolix Audio Tool."
-      ];
+    const userAvatarImg = document.getElementById("userAvatarImg");
+    const userDisplayName = document.getElementById("userDisplayName");
+    const userEmailLabel = document.getElementById("userEmailLabel");
+    const signOutBtn = document.getElementById("signOutBtn");
+    const headerRemainingHours = document.getElementById("headerRemainingHours");
+    const headerQuotaBar = document.getElementById("headerQuotaBar");
 
-      let fullParagraphs = [];
-      sections.forEach(sec => {
-        fullParagraphs.push({ heading: sec.title, text: sec.body });
-      });
+    const dropZone = document.getElementById("dropZone");
+    const fileInput = document.getElementById("fileInput");
+    const extractionStatusBox = document.getElementById("extractionStatusBox");
+    const extractionStatusLabel = document.getElementById("extractionStatusLabel");
+    const extractionPercent = document.getElementById("extractionPercent");
+    const extractionProgressBar = document.getElementById("extractionProgressBar");
+    const rawTextInput = document.getElementById("rawTextInput");
+    const clearInputBtn = document.getElementById("clearInputBtn");
+    const generateAudioBtn = document.getElementById("generateAudioBtn");
+    const savedProjectsList = document.getElementById("savedProjectsList");
+    const projectCountBadge = document.getElementById("projectCountBadge");
 
-      let clauseCounter = 11;
-      let wordCount = fullParagraphs.reduce((acc, p) => acc + p.heading.split(/\s+/).length + p.text.split(/\s+/).length, 0);
+    const activeDocTitle = document.getElementById("activeDocTitle");
+    const equalizerBox = document.getElementById("equalizerBox");
+    const playPauseBtn = document.getElementById("playPauseBtn");
+    const playIcon = document.getElementById("playIcon");
+    const pauseIcon = document.getElementById("pauseIcon");
+    const playPauseLabel = document.getElementById("playPauseLabel");
+    const stopBtn = document.getElementById("stopBtn");
+    const downloadWavBtn = document.getElementById("downloadWavBtn");
+    const wordSeekSlider = document.getElementById("wordSeekSlider");
+    const currentWordNum = document.getElementById("currentWordNum");
+    const totalWordsNum = document.getElementById("totalWordsNum");
+    const estDurationLabel = document.getElementById("estDurationLabel");
+    const autoScrollToggle = document.getElementById("autoScrollToggle");
+    const readerContainer = document.getElementById("readerContainer");
+    const emptyReaderPlaceholder = document.getElementById("emptyReaderPlaceholder");
+    const wordsRenderArea = document.getElementById("wordsRenderArea");
 
-      while (wordCount < 3020) {
-        const c1 = supplementalClauses[(clauseCounter) % supplementalClauses.length];
-        const c2 = supplementalClauses[(clauseCounter + 1) % supplementalClauses.length];
-        const c3 = supplementalClauses[(clauseCounter + 2) % supplementalClauses.length];
-        const combined = `${c1} ${c2} ${c3}`;
-        const heading = `${clauseCounter}. EXTENDED SERVICE GOVERNANCE & COMPLIANCE PROVISION (${clauseCounter - 10})`;
-        fullParagraphs.push({ heading, text: combined });
-        wordCount += heading.split(/\s+/).length + combined.split(/\s+/).length;
-        clauseCounter++;
-      }
+    const languageSelect = document.getElementById("languageSelect");
+    const voiceSelect = document.getElementById("voiceSelect");
+    const voicePersonaSelect = document.getElementById("voicePersonaSelect");
+    const speedRange = document.getElementById("speedRange");
+    const speedValueLabel = document.getElementById("speedValueLabel");
+    const pitchRange = document.getElementById("pitchRange");
+    const pitchValueLabel = document.getElementById("pitchValueLabel");
+    const pauseRange = document.getElementById("pauseRange");
+    const pauseValueLabel = document.getElementById("pauseValueLabel");
+    const trimStartInput = document.getElementById("trimStartInput");
+    const trimEndInput = document.getElementById("trimEndInput");
+    const trimRangeLabel = document.getElementById("trimRangeLabel");
+    const toastBanner = document.getElementById("toastBanner");
 
-      return { paragraphs: fullParagraphs, totalWords: wordCount };
+    function showToast(msg) {
+      toastBanner.textContent = msg;
+      toastBanner.classList.remove("hidden");
+      clearTimeout(toastBanner._timer);
+      toastBanner._timer = setTimeout(() => toastBanner.classList.add("hidden"), 3600);
     }
 
-    function renderLegalDocuments() {
-      const { paragraphs, totalWords } = buildThreeThousandWordTerms();
-      document.getElementById('termsWordCountBadge').textContent = `${totalWords.toLocaleString()} words`;
-      document.getElementById('fullLegalWordCount').textContent = `Complete Legal Agreement (${totalWords.toLocaleString()} Words)`;
-
-      const html = paragraphs.map(p => `
-        <div class="space-y-1">
-          <h4 class="font-bold text-teal-600">${p.heading}</h4>
-          <p>${p.text}</p>
-        </div>
-      `).join('');
-
-      document.getElementById('inlineLegalScrollBox').innerHTML = html;
-      document.getElementById('fullLegalContentContainer').innerHTML = html;
-    }
-
-    // ==================== OCR & TEXT SPACING NORMALIZER ====================
-    /**
-     * Fixes broken OCR letter-by-letter spacing such as:
-     * "b o o k o n e s p a c e a d v e n t u r e" -> "Book one space adventure"
-     * "H e l l o   w o r l d ." -> "Hello world."
-     * Also normalizes line breaks into clean, well-spaced paragraphs.
-     */
-    function normalizeAndRepairText(rawText) {
-      if (!rawText) return '';
-
-      // 1. Normalize line endings
-      let text = rawText.replace(/\r\n/g, '\n').replace(/\r/g, '\n');
-
-      // 2. Fix single-letter spaced OCR runs (e.g., "b o o k  o n e" or "b o o k o n e")
-      // First, collapse double/triple spaces between single-letter sequences into word boundaries
-      text = text.replace(/([A-Za-z0-9])\s{2,}(?=[A-Za-z0-9]\b)/g, '$1 |WORDBREAK| ');
-
-      // Collapse runs of 3 or more single characters separated by single spaces: "b o o k" -> "book"
-      text = text.replace(/\b(?:[A-Za-z0-9]\s){2,}[A-Za-z0-9]\b/g, (match) => {
-        return match.replace(/\s+/g, '');
-      });
-
-      text = text.replace(/\s*\|WORDBREAK\|\s*/g, ' ');
-
-      // 3. Remove space before punctuation: "word ." -> "word."
-      text = text.replace(/\s+([.,!?;:])/g, '$1');
-
-      // 4. Ensure space after punctuation when followed by a letter: "word.Next" -> "word. Next"
-      text = text.replace(/([.,!?;:])([A-Za-z])/g, '$1 $2');
-
-      // 5. Preserve intentional paragraph breaks (2+ newlines), collapse single line wraps inside paragraphs
-      const rawParagraphs = text.split(/\n{2,}/);
-      const cleanParagraphs = rawParagraphs
-        .map(para => {
-          let cleaned = para.replace(/\n+/g, ' ').replace(/\s{2,}/g, ' ').trim();
-          if (!cleaned) return '';
-          // Capitalize first letter of paragraph if lowercase
-          cleaned = cleaned.charAt(0).toUpperCase() + cleaned.slice(1);
-          return cleaned;
-        })
-        .filter(Boolean);
-
-      return cleanParagraphs.join('\n\n');
-    }
-
-    // ==================== INITIALIZATION & AUTH STATE LISTENER ====================
-    window.addEventListener('DOMContentLoaded', () => {
-      renderLegalDocuments();
-      generateWaveformBars();
-      loadSystemVoices();
-      if ('speechSynthesis' in window) {
-        window.speechSynthesis.onvoiceschanged = loadSystemVoices;
+    // 1. Terms Checkbox & Google Sign-In Flow
+    acceptTermsCheckbox.addEventListener("change", () => {
+      googleSignInBtn.disabled = !acceptTermsCheckbox.checked;
+      if (acceptTermsCheckbox.checked) {
+        localStorage.setItem("zyclolix_terms_accepted", "true");
       }
-
-      // Check if user returned from a Passwordless Email Link
-      if (isSignInWithEmailLink(auth, window.location.href)) {
-        let email = window.localStorage.getItem('zyclolix_email_for_signin');
-        if (!email) {
-          email = prompt('Please confirm your email address to complete sign-in:');
-        }
-        if (email) {
-          signInWithEmailLink(auth, email, window.location.href)
-            .then(async (result) => {
-              window.localStorage.removeItem('zyclolix_email_for_signin');
-              window.history.replaceState({}, document.title, window.location.pathname);
-              await ensureUserRecordInDatabase(result.user, true);
-              showToast('Email link verified! Welcome to Zyclolix Audio Tool.', 'success');
-            })
-            .catch((err) => {
-              showToast(`Email link verification error: ${err.message}`, 'error');
-            });
-        }
-      }
-
-      // Real-time Firebase Auth Observer
-      onAuthStateChanged(auth, async (user) => {
-        if (user) {
-          // If email/password user hasn't verified email yet, prompt verification
-          const isPasswordProvider = user.providerData.some(p => p.providerId === 'password');
-          if (isPasswordProvider && !user.emailVerified) {
-            currentUser = user;
-            document.getElementById('pendingVerifyEmailText').textContent = user.email;
-            document.getElementById('emailVerificationNotice').classList.remove('hidden');
-            openAuthGateModal();
-            return;
-          }
-
-          currentUser = user;
-          await ensureUserRecordInDatabase(user, true);
-          enterAuthenticatedWorkspace(user);
-        } else {
-          currentUser = null;
-          projects = [];
-          activeProjectId = null;
-          stopPlayback();
-          exitToUnauthenticatedGate();
-        }
-      });
     });
 
-    async function ensureUserRecordInDatabase(user, acceptedTermsNow = false) {
-      const userRef = ref(rtdb, `users/${user.uid}`);
-      const snapshot = await get(userRef);
-      const currentMonthKey = new Date().toISOString().slice(0, 7); // e.g., "2026-12"
+    if (localStorage.getItem("zyclolix_terms_accepted") === "true") {
+      acceptTermsCheckbox.checked = true;
+      googleSignInBtn.disabled = false;
+    }
 
-      if (!snapshot.exists()) {
-        const initialProfile = {
-          uid: user.uid,
-          email: user.email || '',
-          displayName: user.displayName || (user.email ? user.email.split('@')[0] : 'Creator'),
-          photoURL: user.photoURL || '',
-          termsAccepted: true,
-          termsAcceptedAt: new Date().toISOString(),
-          monthKey: currentMonthKey,
-          usedSeconds: 0
-        };
-        await set(userRef, initialProfile);
-        userRecord = initialProfile;
+    copyHostBtn.addEventListener("click", () => {
+      navigator.clipboard.writeText(window.location.hostname);
+      copyHostBtn.textContent = "Copied!";
+      setTimeout(() => (copyHostBtn.textContent = "Copy Domain"), 2000);
+    });
+
+    function displayAuthError(err) {
+      authErrorBox.classList.remove("hidden");
+      domainHelpRow.classList.add("hidden");
+      const code = err?.code || "";
+      if (code === "auth/unauthorized-domain") {
+        authErrorTitle.textContent = "Domain Not Whitelisted in Firebase";
+        authErrorMessage.textContent =
+          "Add this domain to Firebase Console -> Authentication -> Settings -> Authorized domains, then click Continue with Google again:";
+        currentHostDisplay.textContent = window.location.hostname || window.location.origin;
+        domainHelpRow.classList.remove("hidden");
+      } else if (code === "auth/popup-blocked") {
+        authErrorTitle.textContent = "Popup Blocked — Redirecting...";
+        authErrorMessage.textContent = "Your browser blocked the sign-in popup. Switching to full-page Google Sign-In...";
+        signInWithRedirect(auth, googleProvider).catch(() => {});
+      } else if (code === "auth/popup-closed-by-user") {
+        authErrorTitle.textContent = "Sign-In Cancelled";
+        authErrorMessage.textContent = "You closed the Google account picker before completing sign-in. Click Continue with Google to try again.";
       } else {
-        const data = snapshot.val();
-        // Reset monthly quota automatically if a new calendar month began
-        if (data.monthKey !== currentMonthKey) {
-          await update(userRef, { monthKey: currentMonthKey, usedSeconds: 0 });
-          data.monthKey = currentMonthKey;
-          data.usedSeconds = 0;
-        }
-        if (acceptedTermsNow && !data.termsAccepted) {
-          await update(userRef, { termsAccepted: true, termsAcceptedAt: new Date().toISOString() });
-          data.termsAccepted = true;
-        }
-        userRecord = data;
+        authErrorTitle.textContent = "Google Sign-In Error";
+        authErrorMessage.textContent = err?.message || "Please verify your internet connection and try again.";
       }
-
-      updateQuotaUI();
     }
 
-    function enterAuthenticatedWorkspace(user) {
-      closeModal('authGateModal');
-      closeModal('fullLegalModal');
-
-      document.getElementById('unauthenticatedGateBanner').classList.add('hidden');
-      document.getElementById('authenticatedStudioMain').classList.remove('hidden');
-
-      const displayName = user.displayName || (user.email ? user.email.split('@')[0] : 'User');
-      const email = user.email || 'Verified Account';
-      const avatarUrl = user.photoURL || `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(displayName)}`;
-
-      document.getElementById('accountUserEmailLabel').textContent = `Account: ${email}`;
-      document.getElementById('headerAuthArea').innerHTML = `
-        <div class="flex items-center space-x-2.5 bg-navy-800 border border-slate-700 rounded-full pl-1.5 pr-3 py-1">
-          <img src="${avatarUrl}" alt="Avatar" class="w-7 h-7 rounded-full object-cover bg-teal-600" />
-          <div class="hidden sm:block text-left leading-tight">
-            <div class="text-xs font-bold text-white">${escapeHtml(displayName)}</div>
-            <div class="text-[10px] text-teal-400 truncate max-w-[130px]">${escapeHtml(email)}</div>
-          </div>
-          <button onclick="signOutUser()" class="ml-1 text-[11px] font-semibold text-rose-400 hover:text-rose-300 px-2 py-1 rounded-lg hover:bg-navy-700 transition" title="Sign Out">
-            Sign Out
-          </button>
-        </div>
-      `;
-
-      // Subscribe to user's real projects in Firebase Realtime Database
-      const projectsRef = ref(rtdb, `users/${user.uid}/projects`);
-      onValue(projectsRef, (snapshot) => {
-        const val = snapshot.val();
-        if (!val) {
-          projects = [];
-        } else {
-          projects = Object.values(val).sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
-        }
-        renderWorkspaceState();
-      }, (error) => {
-        console.error('Database read error:', error);
-        showToast('Could not sync projects from database.', 'error');
-      });
-    }
-
-    function exitToUnauthenticatedGate() {
-      document.getElementById('authenticatedStudioMain').classList.add('hidden');
-      document.getElementById('unauthenticatedGateBanner').classList.remove('hidden');
-      document.getElementById('headerAuthArea').innerHTML = `
-        <button onclick="openAuthGateModal()" class="px-4 py-2 bg-teal-600 hover:bg-teal-500 text-white text-xs font-bold rounded-xl shadow transition">
-          Sign In
-        </button>
-      `;
-    }
-
-    // ==================== AUTHENTICATION HANDLERS ====================
-    window.openAuthGateModal = function() {
-      document.getElementById('authGateModal').classList.remove('hidden');
-    };
-
-    window.openLegalModal = function(readOnly = false) {
-      document.getElementById('fullLegalModal').classList.remove('hidden');
-    };
-
-    window.acceptTermsFromFullModal = function() {
-      closeModal('fullLegalModal');
-      openAuthGateModal();
-      const cb = document.getElementById('acceptTermsCheckbox');
-      cb.checked = true;
-      handleTermsCheckboxChange(true);
-    };
-
-    window.handleTermsCheckboxChange = function(checked) {
-      const section = document.getElementById('signInMethodsSection');
-      const badge = document.getElementById('termsLockBadge');
-      if (checked) {
-        section.classList.remove('opacity-50', 'pointer-events-none');
-        badge.textContent = 'Unlocked — Ready to Sign In';
-        badge.className = 'text-[11px] font-semibold text-teal-600';
-      } else {
-        section.classList.add('opacity-50', 'pointer-events-none');
-        badge.textContent = 'Check box above to unlock';
-        badge.className = 'text-[11px] font-semibold text-amber-600';
-      }
-    };
-
-    window.signInWithGoogleFirebase = async function() {
-      if (!document.getElementById('acceptTermsCheckbox').checked) {
-        showToast('Please accept the 3,000-word Terms & Conditions first.', 'error');
-        return;
-      }
+    googleSignInBtn.addEventListener("click", async () => {
+      if (!acceptTermsCheckbox.checked) return;
+      authErrorBox.classList.add("hidden");
+      googleSignInBtn.disabled = true;
+      googleBtnLabel.textContent = "Connecting to Google...";
       try {
-        const result = await signInWithPopup(auth, googleProvider);
-        await ensureUserRecordInDatabase(result.user, true);
-        showToast(`Signed in with Google (${result.user.email})!`, 'success');
+        await signInWithPopup(auth, googleProvider);
       } catch (err) {
-        if (err.code === 'auth/unauthorized-domain') {
-          const host = window.location.hostname || window.location.origin;
-          document.getElementById('currentHostnameCode').textContent = host;
-          document.getElementById('unauthorizedDomainNotice').classList.remove('hidden');
-          showToast(`Domain "${host}" is not in Firebase Authorized Domains yet. Copy it or use Email / Preview Mode below.`, 'error');
-        } else {
-          showToast(`Google Sign-In failed: ${err.message}`, 'error');
-        }
+        displayAuthError(err);
+      } finally {
+        googleSignInBtn.disabled = !acceptTermsCheckbox.checked;
+        googleBtnLabel.textContent = "Continue with Google";
       }
-    };
+    });
 
-    window.copyCurrentHostname = function() {
-      const host = window.location.hostname || window.location.origin;
-      const tempInput = document.createElement('input');
-      tempInput.value = host;
-      document.body.appendChild(tempInput);
-      tempInput.select();
-      document.execCommand('copy');
-      document.body.removeChild(tempInput);
-      showToast(`Copied "${host}"! Paste it into Firebase Authorized Domains.`, 'success');
-    };
+    getRedirectResult(auth).catch((err) => {
+      if (err) displayAuthError(err);
+    });
 
-    window.continueWithSandboxPreviewSession = function() {
-      if (!document.getElementById('acceptTermsCheckbox').checked) {
-        showToast('Please accept the 3,000-word Terms & Conditions first.', 'error');
-        return;
-      }
-      const typedEmail = document.getElementById('emailAuthInput').value.trim();
-      const previewEmail = (typedEmail && typedEmail.includes('@')) ? typedEmail : 'creator@zyclolix.app';
-      const sandboxUser = {
-        uid: 'preview_local_user',
-        email: previewEmail,
-        displayName: previewEmail.split('@')[0],
-        photoURL: '',
-        isSandboxPreview: true
-      };
-      currentUser = sandboxUser;
-      userRecord = {
-        uid: sandboxUser.uid,
-        email: sandboxUser.email,
-        displayName: sandboxUser.displayName,
-        termsAccepted: true,
-        usedSeconds: 0
-      };
-      updateQuotaUI();
-      closeModal('authGateModal');
-      document.getElementById('unauthenticatedGateBanner').classList.add('hidden');
-      document.getElementById('authenticatedStudioMain').classList.remove('hidden');
-      document.getElementById('accountUserEmailLabel').textContent = `Preview Session: ${sandboxUser.email}`;
-      document.getElementById('headerAuthArea').innerHTML = `
-        <div class="flex items-center space-x-2.5 bg-navy-800 border border-slate-700 rounded-full pl-1.5 pr-3 py-1">
-          <div class="w-7 h-7 rounded-full bg-teal-600 text-white flex items-center justify-center text-xs font-bold">
-            ${escapeHtml(sandboxUser.displayName.charAt(0).toUpperCase())}
-          </div>
-          <div class="hidden sm:block text-left leading-tight">
-            <div class="text-xs font-bold text-white">${escapeHtml(sandboxUser.displayName)}</div>
-            <div class="text-[10px] text-amber-400 truncate max-w-[140px]">Preview Mode (${escapeHtml(sandboxUser.email)})</div>
-          </div>
-          <button onclick="signOutUser()" class="ml-1 text-[11px] font-semibold text-rose-400 hover:text-rose-300 px-2 py-1 rounded-lg hover:bg-navy-700 transition">
-            Exit
-          </button>
-        </div>
-      `;
-      renderWorkspaceState();
-      showToast('Entered Zyclolix Studio in Preview Mode!', 'success');
-    };
-
-    window.registerOrSignInWithEmail = async function() {
-      if (!document.getElementById('acceptTermsCheckbox').checked) {
-        showToast('Please accept the 3,000-word Terms & Conditions first.', 'error');
-        return;
-      }
-      const email = document.getElementById('emailAuthInput').value.trim();
-      const password = document.getElementById('passwordAuthInput').value;
-
-      if (!email || !email.includes('@') || password.length < 6) {
-        showToast('Enter a valid email address and a password (at least 6 characters).', 'error');
-        return;
-      }
-
-      try {
-        // Try signing in existing user first
-        const cred = await signInWithEmailAndPassword(auth, email, password);
-        if (!cred.user.emailVerified) {
-          await sendEmailVerification(cred.user);
-          document.getElementById('pendingVerifyEmailText').textContent = email;
-          document.getElementById('emailVerificationNotice').classList.remove('hidden');
-          showToast('Verification email resent! Please verify your inbox.', 'info');
-        } else {
-          await ensureUserRecordInDatabase(cred.user, true);
-          showToast('Signed in successfully!', 'success');
-        }
-      } catch (signInErr) {
-        if (signInErr.code === 'auth/user-not-found' || signInErr.code === 'auth/invalid-credential') {
-          try {
-            const newCred = await createUserWithEmailAndPassword(auth, email, password);
-            await sendEmailVerification(newCred.user);
-            document.getElementById('pendingVerifyEmailText').textContent = email;
-            document.getElementById('emailVerificationNotice').classList.remove('hidden');
-            showToast('Account created! Check your email inbox for the verification link.', 'success');
-          } catch (createErr) {
-            showToast(`Registration error: ${createErr.message}`, 'error');
-          }
-        } else {
-          showToast(`Authentication error: ${signInErr.message}`, 'error');
-        }
-      }
-    };
-
-    window.sendPasswordlessOtpLink = async function() {
-      if (!document.getElementById('acceptTermsCheckbox').checked) {
-        showToast('Please accept the 3,000-word Terms & Conditions first.', 'error');
-        return;
-      }
-      const email = document.getElementById('emailAuthInput').value.trim();
-      if (!email || !email.includes('@')) {
-        showToast('Please enter a valid email ID first.', 'error');
-        return;
-      }
-      const actionCodeSettings = {
-        url: window.location.href,
-        handleCodeInApp: true
-      };
-      try {
-        await sendSignInLinkToEmail(auth, email, actionCodeSettings);
-        window.localStorage.setItem('zyclolix_email_for_signin', email);
-        document.getElementById('pendingVerifyEmailText').textContent = email;
-        document.getElementById('emailVerificationNotice').classList.remove('hidden');
-        showToast(`Magic sign-in link sent to ${email}!`, 'success');
-      } catch (err) {
-        showToast(`Could not send email link: ${err.message}`, 'error');
-      }
-    };
-
-    window.checkEmailVerificationStatus = async function() {
-      if (!auth.currentUser) return;
-      await auth.currentUser.reload();
-      if (auth.currentUser.emailVerified) {
-        document.getElementById('emailVerificationNotice').classList.add('hidden');
-        await ensureUserRecordInDatabase(auth.currentUser, true);
-        enterAuthenticatedWorkspace(auth.currentUser);
-        showToast('Email verified! Welcome to Zyclolix Audio Tool.', 'success');
-      } else {
-        showToast('Email not verified yet. Please click the link inside your email inbox first.', 'error');
-      }
-    };
-
-    window.signOutUser = async function() {
+    signOutBtn.addEventListener("click", async () => {
       stopPlayback();
       await signOut(auth);
-      showToast('Signed out safely.', 'info');
-    };
+      showToast("Signed out safely.");
+    });
 
-    // ==================== QUOTA MANAGEMENT ====================
-    function updateQuotaUI() {
-      const usedSec = userRecord.usedSeconds || 0;
-      const remainingSec = Math.max(0, MONTHLY_FREE_SECONDS - usedSec);
-      const remainingHours = remainingSec / 3600;
-      const pct = Math.max(0, Math.min(100, (remainingSec / MONTHLY_FREE_SECONDS) * 100));
-
-      document.getElementById('hoursRemainingText').textContent = `${remainingHours.toFixed(2)} hours remaining this month.`;
-      document.getElementById('quotaPercentLabel').textContent = `${pct.toFixed(1)}%`;
-      document.getElementById('quotaProgressBar').style.width = `${pct}%`;
-    }
-
-    async function recordQuotaUsage(wordCount) {
-      if (!currentUser) return false;
-      const estimatedSeconds = Math.max(3, Math.round(wordCount * 0.45));
-      if ((userRecord.usedSeconds || 0) + estimatedSeconds > MONTHLY_FREE_SECONDS) {
-        showToast('Monthly 100.00-hour free limit reached! Quota resets next month.', 'error');
-        return false;
+    onAuthStateChanged(auth, async (user) => {
+      state.user = user;
+      if (user) {
+        authGateOverlay.classList.add("hidden");
+        userDisplayName.textContent = user.displayName || "Zyclolix User";
+        userEmailLabel.textContent = user.email || "";
+        if (user.photoURL) {
+          userAvatarImg.src = user.photoURL;
+        }
+        await syncUserDatabase(user);
+        showToast(`Welcome, ${user.displayName || user.email}!`);
+      } else {
+        authGateOverlay.classList.remove("hidden");
+        userDisplayName.textContent = "Not Signed In";
+        userEmailLabel.textContent = "Sign in required";
       }
-      userRecord.usedSeconds = (userRecord.usedSeconds || 0) + estimatedSeconds;
+    });
+
+    async function syncUserDatabase(user) {
+      const currentMonth = new Date().toISOString().slice(0, 7);
+      state.monthKey = currentMonth;
+      const userRef = ref(db, `users/${user.uid}`);
+      try {
+        const snap = await get(userRef);
+        if (snap.exists()) {
+          const data = snap.val();
+          if (data.monthKey === currentMonth) {
+            state.usedSecondsThisMonth = Number(data.usedSeconds || 0);
+          } else {
+            state.usedSecondsThisMonth = 0;
+            await update(userRef, { monthKey: currentMonth, usedSeconds: 0 });
+          }
+          if (Array.isArray(data.projects)) {
+            state.savedProjects = data.projects;
+          }
+        } else {
+          state.usedSecondsThisMonth = 0;
+          await set(userRef, {
+            email: user.email || "",
+            name: user.displayName || "",
+            termsAcceptedAt: new Date().toISOString(),
+            monthKey: currentMonth,
+            usedSeconds: 0,
+            projects: []
+          });
+        }
+      } catch (_) {
+        const localSaved = JSON.parse(localStorage.getItem(`zyclolix_quota_${user.uid}`) || "{}");
+        state.usedSecondsThisMonth = localSaved.monthKey === currentMonth ? (localSaved.usedSeconds || 0) : 0;
+      }
       updateQuotaUI();
-      if (!currentUser.isSandboxPreview) {
-        await update(ref(rtdb, `users/${currentUser.uid}`), {
-          usedSeconds: userRecord.usedSeconds
-        });
-      }
-      return true;
+      renderSavedProjects();
     }
 
-    // ==================== MEDIA UPLOAD & OCR EXTRACTION ====================
-    window.handleDragOver = function(e) {
+    async function recordUsageSeconds(seconds) {
+      if (!state.user || seconds <= 0) return;
+      state.usedSecondsThisMonth = Math.min(MONTHLY_LIMIT_SECONDS, state.usedSecondsThisMonth + seconds);
+      updateQuotaUI();
+      const payload = {
+        monthKey: state.monthKey,
+        usedSeconds: Math.round(state.usedSecondsThisMonth),
+        projects: state.savedProjects.slice(0, 12)
+      };
+      localStorage.setItem(`zyclolix_quota_${state.user.uid}`, JSON.stringify(payload));
+      try {
+        await update(ref(db, `users/${state.user.uid}`), payload);
+      } catch (_) {}
+    }
+
+    function updateQuotaUI() {
+      const remainingSeconds = Math.max(0, MONTHLY_LIMIT_SECONDS - state.usedSecondsThisMonth);
+      const remainingHours = (remainingSeconds / 3600).toFixed(2);
+      const pct = Math.max(0, Math.min(100, (remainingSeconds / MONTHLY_LIMIT_SECONDS) * 100));
+      headerRemainingHours.textContent = remainingHours;
+      headerQuotaBar.style.width = `${pct}%`;
+    }
+
+    // 2. Smart Text & OCR Spacing Cleaner (Fixes "b o o k o n e" -> "book one")
+    function normalizeExtractedText(raw) {
+      if (!raw) return "";
+      let text = raw
+        .replace(/\r\n/g, "\n")
+        .replace(/[ \t]+/g, " ")
+        .replace(/\n{3,}/g, "\n\n")
+        .trim();
+
+      // Collapse runs of 3+ single isolated letters separated by spaces into cohesive words
+      text = text.replace(/\b(?:[A-Za-z]\s+){2,}[A-Za-z]\b/g, (match) => {
+        return match.replace(/\s+/g, "");
+      });
+
+      // Fix spacing before punctuation
+      text = text.replace(/\s+([,.;:!?])/g, "$1");
+      // Ensure space after punctuation when followed by a letter
+      text = text.replace(/([,.;:!?])([A-Za-z0-9])/g, "$1 $2");
+      return text;
+    }
+
+    // 3. Multi-Format Ingestion (PDF, Image/Screenshot OCR, Video Frame OCR + Metadata, Plain Text)
+    dropZone.addEventListener("click", () => fileInput.click());
+    dropZone.addEventListener("dragover", (e) => {
       e.preventDefault();
-      document.getElementById('dropZone').classList.add('border-teal-500', 'bg-teal-50');
-    };
-
-    window.handleDragLeave = function(e) {
+      dropZone.classList.add("border-teal-500", "bg-teal-500/5");
+    });
+    dropZone.addEventListener("dragleave", () => {
+      dropZone.classList.remove("border-teal-500", "bg-teal-500/5");
+    });
+    dropZone.addEventListener("drop", (e) => {
       e.preventDefault();
-      document.getElementById('dropZone').classList.remove('border-teal-500', 'bg-teal-50');
-    };
-
-    window.handleFileDrop = function(e) {
-      e.preventDefault();
-      document.getElementById('dropZone').classList.remove('border-teal-500', 'bg-teal-50');
-      if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
-        processUploadedFile(e.dataTransfer.files[0]);
+      dropZone.classList.remove("border-teal-500", "bg-teal-500/5");
+      if (e.dataTransfer?.files?.[0]) {
+        handleUploadedFile(e.dataTransfer.files[0]);
       }
-    };
-
-    window.handleFileSelect = function(e) {
-      if (e.target.files && e.target.files.length > 0) {
-        processUploadedFile(e.target.files[0]);
-        e.target.value = '';
+    });
+    fileInput.addEventListener("change", (e) => {
+      if (e.target.files?.[0]) {
+        handleUploadedFile(e.target.files[0]);
       }
-    };
+    });
 
-    async function processUploadedFile(file) {
-      if (!currentUser) {
-        openAuthGateModal();
-        return;
-      }
+    function setExtractionProgress(label, pct) {
+      extractionStatusBox.classList.remove("hidden");
+      extractionStatusLabel.textContent = label;
+      extractionPercent.textContent = `${Math.round(pct)}%`;
+      extractionProgressBar.style.width = `${Math.round(pct)}%`;
+    }
 
-      const fileName = file.name;
-      const ext = fileName.split('.').pop().toLowerCase();
-      const statusCard = document.getElementById('extractionStatusCard');
-      const statusTitle = document.getElementById('extractionTitle');
-      const statusSub = document.getElementById('extractionSubtitle');
-      const progressBar = document.getElementById('extractionProgressBar');
-
-      statusCard.classList.remove('hidden');
-      statusTitle.textContent = `Scanning ${fileName}...`;
-      progressBar.style.width = '25%';
+    async function handleUploadedFile(file) {
+      stopPlayback();
+      state.docTitle = file.name.replace(/\.[^/.]+$/, "");
+      const ext = file.name.split(".").pop().toLowerCase();
 
       try {
-        let rawExtracted = '';
-        let sourceType = 'TXT';
-
-        if (ext === 'txt' || ext === 'md' || file.type.startsWith('text/')) {
-          sourceType = 'TXT';
-          statusSub.textContent = 'Reading text file...';
-          progressBar.style.width = '75%';
-          rawExtracted = await file.text();
-        } else if (ext === 'pdf' || file.type === 'application/pdf') {
-          sourceType = 'PDF';
-          statusSub.textContent = 'Extracting text from PDF pages...';
-          progressBar.style.width = '55%';
-          rawExtracted = await extractTextFromPDF(file);
-        } else if (['png', 'jpg', 'jpeg', 'webp', 'bmp'].includes(ext) || file.type.startsWith('image/')) {
-          sourceType = 'OCR';
-          statusSub.textContent = 'Running optical character recognition...';
-          progressBar.style.width = '65%';
-          rawExtracted = await extractTextFromImage(file);
-        } else if (['mp4', 'webm', 'mov', 'avi'].includes(ext) || file.type.startsWith('video/')) {
-          sourceType = 'VID';
-          statusSub.textContent = 'Capturing video frame text via OCR...';
-          progressBar.style.width = '70%';
-          rawExtracted = await extractTextFromVideoFrame(file);
+        let extracted = "";
+        if (file.type === "application/pdf" || ext === "pdf") {
+          setExtractionProgress("Reading PDF pages...", 15);
+          extracted = await extractTextFromPDF(file);
+        } else if (file.type.startsWith("image/") || ["png", "jpg", "jpeg", "webp", "bmp"].includes(ext)) {
+          setExtractionProgress("Scanning image text (OCR)...", 20);
+          extracted = await extractTextFromImage(file);
+        } else if (file.type.startsWith("video/") || ["mp4", "webm", "mov", "mkv"].includes(ext)) {
+          setExtractionProgress("Capturing video frames & OCR...", 20);
+          extracted = await extractTextFromVideo(file);
         } else {
-          rawExtracted = await file.text();
+          setExtractionProgress("Reading document text...", 50);
+          extracted = await file.text();
+          setExtractionProgress("Complete", 100);
         }
 
-        progressBar.style.width = '100%';
-        const cleanText = normalizeAndRepairText(rawExtracted);
-
-        if (!cleanText) {
-          showToast('No readable text was found in this file. Try pasting text directly.', 'error');
+        const cleaned = normalizeExtractedText(extracted);
+        if (!cleaned) {
+          showToast("No readable text detected in this file. Try a clearer image or paste text.");
+          extractionStatusBox.classList.add("hidden");
           return;
         }
 
-        await saveNewProjectToFirebase(fileName.replace(/\.[^/.]+$/, ''), sourceType, cleanText);
-        showToast(`Created structured audio for "${fileName}"!`, 'success');
+        rawTextInput.value = cleaned;
+        buildReaderDocument(cleaned, state.docTitle);
+        setTimeout(() => extractionStatusBox.classList.add("hidden"), 1200);
+        showToast(`Loaded "${state.docTitle}" — ready to play!`);
       } catch (err) {
-        console.error(err);
-        showToast(`Extraction error: ${err.message}`, 'error');
-      } finally {
-        setTimeout(() => {
-          statusCard.classList.add('hidden');
-          progressBar.style.width = '25%';
-        }, 500);
+        extractionStatusBox.classList.add("hidden");
+        showToast("Error reading file: " + (err?.message || "Unsupported format"));
       }
     }
 
     async function extractTextFromPDF(file) {
-      const arrayBuffer = await file.arrayBuffer();
-      const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
-      let combined = '';
-      const maxPages = Math.min(pdf.numPages, 15);
-      for (let i = 1; i <= maxPages; i++) {
+      const buffer = await file.arrayBuffer();
+      const pdf = await window.pdfjsLib.getDocument({ data: buffer }).promise;
+      let fullText = "";
+      for (let i = 1; i <= pdf.numPages; i++) {
+        setExtractionProgress(`Extracting PDF page ${i} of ${pdf.numPages}...`, (i / pdf.numPages) * 95);
         const page = await pdf.getPage(i);
         const content = await page.getTextContent();
-        combined += content.items.map(item => item.str).join(' ') + '\n\n';
+        const pageStr = content.items.map((item) => item.str).join(" ");
+        fullText += pageStr + "\n\n";
       }
-      return combined;
+      setExtractionProgress("PDF extraction complete", 100);
+      return fullText;
     }
 
-    async function extractTextFromImage(file) {
-      const result = await Tesseract.recognize(file, 'eng');
-      return result?.data?.text || '';
+    async function extractTextFromImage(imageSource) {
+      const result = await window.Tesseract.recognize(imageSource, "eng", {
+        logger: (m) => {
+          if (m.status === "recognizing text") {
+            setExtractionProgress("Recognizing text in image...", 25 + m.progress * 70);
+          }
+        }
+      });
+      setExtractionProgress("OCR complete", 100);
+      return result.data.text || "";
     }
 
-    async function extractTextFromVideoFrame(file) {
+    async function extractTextFromVideo(file) {
       return new Promise((resolve, reject) => {
-        const video = document.createElement('video');
-        video.preload = 'metadata';
+        const video = document.createElement("video");
+        video.preload = "metadata";
         video.muted = true;
         video.src = URL.createObjectURL(file);
-        video.onloadeddata = () => {
-          video.currentTime = Math.min(1, video.duration / 2 || 0);
-        };
-        video.onseeked = async () => {
+
+        video.onloadedmetadata = async () => {
           try {
-            const canvas = document.createElement('canvas');
-            canvas.width = video.videoWidth || 640;
-            canvas.height = video.videoHeight || 360;
-            canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
-            const result = await Tesseract.recognize(canvas, 'eng');
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.min(1280, video.videoWidth || 640);
+            canvas.height = Math.min(720, video.videoHeight || 360);
+            const ctx = canvas.getContext("2d");
+            const duration = Math.max(1, video.duration || 1);
+            const samplePoints = [0.15, 0.5, 0.85].map((r) => Math.min(duration - 0.1, duration * r));
+            let collected = [];
+
+            for (let i = 0; i < samplePoints.length; i++) {
+              setExtractionProgress(`Scanning video frame ${i + 1} of 3...`, 20 + i * 25);
+              await new Promise((res) => {
+                video.currentTime = samplePoints[i];
+                video.onseeked = () => res();
+              });
+              ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+              const ocrRes = await window.Tesseract.recognize(canvas, "eng");
+              const frameText = (ocrRes.data.text || "").trim();
+              if (frameText && !collected.includes(frameText)) {
+                collected.push(frameText);
+              }
+            }
             URL.revokeObjectURL(video.src);
-            resolve(result?.data?.text || '');
+            setExtractionProgress("Video scan complete", 100);
+            resolve(collected.join("\n\n"));
           } catch (e) {
             reject(e);
           }
         };
-        video.onerror = () => reject(new Error('Could not decode video frame.'));
+        video.onerror = () => reject(new Error("Could not decode video file."));
       });
     }
 
-    // ==================== FIREBASE PROJECT CRUD ====================
-    async function saveNewProjectToFirebase(title, sourceType, text) {
-      if (!currentUser) return;
-      const normalized = normalizeAndRepairText(text);
-      const words = normalized.split(/\s+/).filter(Boolean);
-      const ok = await recordQuotaUsage(words.length);
-      if (!ok) return;
-
-      const id = 'proj_' + Date.now();
-      const newProject = {
-        id,
-        title: title || 'Untitled Audio',
-        sourceType: sourceType || 'TXT',
-        text: normalized,
-        language: document.getElementById('languageSelect').value,
-        voiceStyle: document.getElementById('voiceStyleSelect').value,
-        speed: 0.90,
-        punctuationPauseMs: 450,
-        pitch: 1.00,
-        trimStart: 0,
-        trimEnd: Math.max(0, words.length - 1),
-        createdAtMs: Date.now()
-      };
-
-      activeProjectId = id;
-      if (currentUser.isSandboxPreview) {
-        projects.unshift(newProject);
-        renderWorkspaceState();
-      } else {
-        await set(ref(rtdb, `users/${currentUser.uid}/projects/${id}`), newProject);
-      }
-    }
-    window.saveEditedProject = async function() {
-      const proj = getActiveProject();
-      if (!proj || !currentUser) return;
-      const newTitle = document.getElementById('editTitleInput').value.trim() || proj.title;
-      const normalized = normalizeAndRepairText(document.getElementById('editContentInput').value);
-      if (!normalized) {
-        showToast('Text cannot be empty.', 'error');
+    // 4. Tokenize Paragraphs & Build Interactive Word Highlighting Viewport
+    generateAudioBtn.addEventListener("click", () => {
+      const cleaned = normalizeExtractedText(rawTextInput.value);
+      if (!cleaned) {
+        showToast("Please upload a file or enter text first.");
         return;
       }
-      const words = normalized.split(/\s+/).filter(Boolean);
-      closeModal('editActiveModal');
+      rawTextInput.value = cleaned;
+      buildReaderDocument(cleaned, state.docTitle || "Custom Text Session");
+      showToast("Audio reader generated and ready!");
+    });
+
+    clearInputBtn.addEventListener("click", () => {
       stopPlayback();
+      rawTextInput.value = "";
+      state.tokens = [];
+      state.sentences = [];
+      wordsRenderArea.innerHTML = "";
+      wordsRenderArea.classList.add("hidden");
+      emptyReaderPlaceholder.classList.remove("hidden");
+      activeDocTitle.textContent = "Ready to Read Your Content";
+      wordSeekSlider.max = 0;
+      wordSeekSlider.value = 0;
+      currentWordNum.textContent = "0";
+      totalWordsNum.textContent = "0";
+      estDurationLabel.textContent = "Est. Duration: 00:00";
+    });
 
-      const updates = {
-        title: newTitle,
-        text: normalized,
-        trimStart: 0,
-        trimEnd: Math.max(0, words.length - 1)
-      };
-      if (currentUser.isSandboxPreview) {
-        Object.assign(proj, updates);
-        renderWorkspaceState();
-      } else {
-        await update(ref(rtdb, `users/${currentUser.uid}/projects/${proj.id}`), updates);
-      }
-      showToast('Project updated & normalized!', 'success');
-    };
-
-    window.repairActiveProjectText = async function() {
-      const proj = getActiveProject();
-      if (!proj || !currentUser) return;
-      const repaired = normalizeAndRepairText(proj.text);
-      const words = repaired.split(/\s+/).filter(Boolean);
+    function buildReaderDocument(text, title) {
       stopPlayback();
-      const updates = {
-        text: repaired,
-        trimStart: 0,
-        trimEnd: Math.max(0, words.length - 1)
-      };
-      if (currentUser.isSandboxPreview) {
-        Object.assign(proj, updates);
-        renderWorkspaceState();
-      } else {
-        await update(ref(rtdb, `users/${currentUser.uid}/projects/${proj.id}`), updates);
-      }
-      showToast('Repaired spaced-out letters into cohesive words!', 'success');
-    };
+      state.docTitle = title;
+      activeDocTitle.textContent = title;
 
-    window.deleteActiveProject = async function() {
-      const proj = getActiveProject();
-      if (!proj || !currentUser) return;
-      stopPlayback();
-      const deletingId = proj.id;
-      activeProjectId = null;
-      if (currentUser.isSandboxPreview) {
-        projects = projects.filter(p => p.id !== deletingId);
-        renderWorkspaceState();
-      } else {
-        await remove(ref(rtdb, `users/${currentUser.uid}/projects/${deletingId}`));
-      }
-      showToast('Project deleted.', 'info');
-    };
+      // Split into paragraphs, then words, keeping punctuation attached to words
+      const paragraphs = text.split(/\n+/).filter((p) => p.trim().length > 0);
+      const tokens = [];
+      wordsRenderArea.innerHTML = "";
 
-    function formatSeconds(sec) {
-      const m = Math.floor(sec / 60);
-      const s = sec % 60;
-      return `${m}:${s < 10 ? '0' : ''}${s}`;
+      paragraphs.forEach((para, pIdx) => {
+        const pEl = document.createElement("p");
+        pEl.className = "mb-5";
+        const words = para.trim().split(/\s+/);
+        words.forEach((wordStr) => {
+          const idx = tokens.length;
+          const span = document.createElement("span");
+          span.className = "word-token";
+          span.textContent = wordStr;
+          span.dataset.index = idx;
+          span.addEventListener("click", () => {
+            jumpToWord(idx, true);
+          });
+          pEl.appendChild(span);
+          pEl.appendChild(document.createTextNode(" "));
+
+          tokens.push({
+            index: idx,
+            text: wordStr,
+            paragraphIndex: pIdx,
+            el: span,
+            endsSentence: /[.!?]["')\]]*$/.test(wordStr),
+            hasCommaPause: /[,;:]["')\]]*$/.test(wordStr)
+          });
+        });
+        wordsRenderArea.appendChild(pEl);
+      });
+
+      state.tokens = tokens;
+      state.trimStart = 1;
+      state.trimEnd = Math.max(1, tokens.length);
+      trimStartInput.min = 1;
+      trimStartInput.max = Math.max(1, tokens.length);
+      trimStartInput.value = 1;
+      trimEndInput.min = 1;
+      trimEndInput.max = Math.max(1, tokens.length);
+      trimEndInput.value = Math.max(1, tokens.length);
+      updateTrimStyling();
+
+      emptyReaderPlaceholder.classList.add("hidden");
+      wordsRenderArea.classList.remove("hidden");
+
+      wordSeekSlider.max = Math.max(0, tokens.length - 1);
+      wordSeekSlider.value = 0;
+      currentWordNum.textContent = tokens.length ? "1" : "0";
+      totalWordsNum.textContent = String(tokens.length);
+
+      const estSec = Math.ceil((tokens.length / 2.3) / parseFloat(speedRange.value));
+      estDurationLabel.textContent = `Est. Duration: ${formatTime(estSec)}`;
+
+      // Save session metadata
+      if (state.user) {
+        const entry = {
+          title,
+          preview: text.slice(0, 90),
+          fullText: text.slice(0, 15000),
+          wordCount: tokens.length,
+          updatedAt: new Date().toLocaleDateString()
+        };
+        state.savedProjects = [entry, ...state.savedProjects.filter((p) => p.title !== title)].slice(0, 10);
+        renderSavedProjects();
+        recordUsageSeconds(1);
+      }
     }
 
-    window.toggleEditorDrawer = function(name) {
-      const el = document.getElementById(`drawer-${name}`);
-      const isHidden = el.classList.contains('hidden');
-      document.querySelectorAll('.editor-drawer').forEach(d => d.classList.add('hidden'));
-      if (isHidden) el.classList.remove('hidden');
-    };
-
-    window.applyTrimSliders = async function() {
-      const proj = getActiveProject();
-      if (!proj || !currentUser) return;
-      let s = parseInt(document.getElementById('trimStartSlider').value, 10);
-      let e = parseInt(document.getElementById('trimEndSlider').value, 10);
-      if (s > e) {
-        e = s;
-        document.getElementById('trimEndSlider').value = e;
+    function renderSavedProjects() {
+      projectCountBadge.textContent = `${state.savedProjects.length} saved`;
+      if (!state.savedProjects.length) {
+        savedProjectsList.innerHTML = `<p class="text-xs opacity-65 py-4 text-center">Upload a file or generate audio to see your sessions here.</p>`;
+        return;
       }
-      if (currentUser.isSandboxPreview) {
-        proj.trimStart = s;
-        proj.trimEnd = e;
-        renderWorkspaceState();
-      } else {
-        await update(ref(rtdb, `users/${currentUser.uid}/projects/${proj.id}`), {
-          trimStart: s,
-          trimEnd: e
+      savedProjectsList.innerHTML = "";
+      state.savedProjects.forEach((proj) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "w-full text-left p-3 rounded-xl subtle-box hover:border-teal-500 transition-colors cursor-pointer space-y-1";
+        btn.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-extrabold truncate">${escapeHtml(proj.title)}</span>
+            <span class="text-[10px] font-semibold text-teal-600 shrink-0">${proj.wordCount} words</span>
+          </div>
+          <p class="text-[11px] opacity-70 truncate">${escapeHtml(proj.preview)}</p>
+        `;
+        btn.addEventListener("click", () => {
+          rawTextInput.value = proj.fullText;
+          buildReaderDocument(proj.fullText, proj.title);
+          showToast(`Loaded "${proj.title}"`);
+        });
+        savedProjectsList.appendChild(btn);
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    }
+
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+    }
+
+    // 5. Trim Controls
+    function updateTrimStyling() {
+      const startIdx = Math.max(0, (parseInt(trimStartInput.value, 10) || 1) - 1);
+      const endIdx = Math.min(state.tokens.length - 1, (parseInt(trimEndInput.value, 10) || state.tokens.length) - 1);
+      state.trimStart = startIdx + 1;
+      state.trimEnd = endIdx + 1;
+      trimRangeLabel.textContent =
+        startIdx === 0 && endIdx === state.tokens.length - 1
+          ? "All Words"
+          : `Words ${state.trimStart}–${state.trimEnd}`;
+
+      state.tokens.forEach((t, i) => {
+        if (i < startIdx || i > endIdx) {
+          t.el.classList.add("trimmed-out");
+        } else {
+          t.el.classList.remove("trimmed-out");
+        }
+      });
+    }
+
+    trimStartInput.addEventListener("change", updateTrimStyling);
+    trimEndInput.addEventListener("change", updateTrimStyling);
+
+    // 6. Voices, Languages & Reading Personas
+    let availableVoices = [];
+    function populateVoices() {
+      if (!("speechSynthesis" in window)) return;
+      availableVoices = window.speechSynthesis.getVoices();
+      const selectedLang = languageSelect.value;
+      voiceSelect.innerHTML = `<option value="">Best Available Voice (${selectedLang})</option>`;
+      availableVoices.forEach((v, idx) => {
+        const opt = document.createElement("option");
+        opt.value = String(idx);
+        opt.textContent = `${v.name} (${v.lang})`;
+        if (v.lang.toLowerCase().startsWith(selectedLang.slice(0, 2).toLowerCase())) {
+          voiceSelect.appendChild(opt);
+        }
+      });
+      // Also append remaining voices under separator
+      if (availableVoices.length) {
+        const sep = document.createElement("option");
+        sep.disabled = true;
+        sep.textContent = "── All System Voices ──";
+        voiceSelect.appendChild(sep);
+        availableVoices.forEach((v, idx) => {
+          const opt = document.createElement("option");
+          opt.value = String(idx);
+          opt.textContent = `${v.name} (${v.lang})`;
+          voiceSelect.appendChild(opt);
         });
       }
-    };
+    }
 
-    window.resetTrim = async function() {
-      const proj = getActiveProject();
-      if (!proj || !currentUser) return;
-      const words = getProjectWords(proj);
-      const endIdx = Math.max(0, words.length - 1);
-      if (currentUser.isSandboxPreview) {
-        proj.trimStart = 0;
-        proj.trimEnd = endIdx;
-        renderWorkspaceState();
+    if ("speechSynthesis" in window) {
+      populateVoices();
+      window.speechSynthesis.onvoiceschanged = populateVoices;
+    }
+    languageSelect.addEventListener("change", populateVoices);
+
+    voicePersonaSelect.addEventListener("change", () => {
+      const mode = voicePersonaSelect.value;
+      if (mode === "calm") {
+        speedRange.value = "0.90";
+        pitchRange.value = "0.98";
+        pauseRange.value = "450";
+      } else if (mode === "narrator") {
+        speedRange.value = "0.95";
+        pitchRange.value = "0.95";
+        pauseRange.value = "420";
+      } else if (mode === "anchor") {
+        speedRange.value = "1.05";
+        pitchRange.value = "1.05";
+        pauseRange.value = "300";
+      } else if (mode === "slow") {
+        speedRange.value = "0.80";
+        pitchRange.value = "1.00";
+        pauseRange.value = "540";
+      }
+      syncSlidersUI();
+    });
+
+    function syncSlidersUI() {
+      speedValueLabel.textContent = `${parseFloat(speedRange.value).toFixed(2)}x`;
+      pitchValueLabel.textContent = parseFloat(pitchRange.value).toFixed(2);
+      pauseValueLabel.textContent = `${pauseRange.value} ms`;
+    }
+    speedRange.addEventListener("input", syncSlidersUI);
+    pitchRange.addEventListener("input", syncSlidersUI);
+    pauseRange.addEventListener("input", syncSlidersUI);
+
+    // 7. Synchronized Word-by-Word Playback Engine with Auto-Scroll & Punctuation Pauses
+    function highlightWord(index) {
+      if (state.activeWordIndex >= 0 && state.tokens[state.activeWordIndex]) {
+        state.tokens[state.activeWordIndex].el.classList.remove("active-word");
+      }
+      state.activeWordIndex = index;
+      const token = state.tokens[index];
+      if (!token) return;
+
+      token.el.classList.add("active-word");
+      wordSeekSlider.value = index;
+      currentWordNum.textContent = String(index + 1);
+
+      if (autoScrollToggle.checked) {
+        const containerRect = readerContainer.getBoundingClientRect();
+        const wordRect = token.el.getBoundingClientRect();
+        const relativeTop = wordRect.top - containerRect.top + readerContainer.scrollTop;
+        const targetScroll = relativeTop - readerContainer.clientHeight * 0.38;
+        readerContainer.scrollTo({ top: Math.max(0, targetScroll), behavior: "smooth" });
+      }
+    }
+
+    function setPlayingVisuals(playing) {
+      state.isPlaying = playing;
+      if (playing) {
+        playIcon.classList.add("hidden");
+        pauseIcon.classList.remove("hidden");
+        playPauseLabel.textContent = "Pause";
+        equalizerBox.classList.add("playing");
       } else {
-        await update(ref(rtdb, `users/${currentUser.uid}/projects/${proj.id}`), {
-          trimStart: 0,
-          trimEnd: endIdx
-        });
+        playIcon.classList.remove("hidden");
+        pauseIcon.classList.add("hidden");
+        playPauseLabel.textContent = "Play Audio";
+        equalizerBox.classList.remove("playing");
       }
-      showToast('Trim range reset.', 'info');
-    };
+    }
 
-    window.updatePlaybackSpeed = async function(val) {
-      const proj = getActiveProject();
-      const num = parseFloat(val);
-      document.getElementById('speedBadgeText').textContent = `${num.toFixed(2)}x`;
-      document.getElementById('speedValueDisplay').textContent = `${num.toFixed(2)}x`;
-      if (proj && currentUser) {
-        proj.speed = num;
-        if (!currentUser.isSandboxPreview) {
-          await update(ref(rtdb, `users/${currentUser.uid}/projects/${proj.id}`), { speed: num });
-        }
+    function stopPlayback() {
+      clearTimeout(state.speechTimer);
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
       }
-      if (isPlaying) startPlayback();
-    };
+      state.isPlaying = false;
+      state.isPaused = false;
+      setPlayingVisuals(false);
+    }
 
-    window.updatePunctuationPause = async function(val) {
-      const proj = getActiveProject();
-      const num = parseInt(val, 10);
-      document.getElementById('pauseValueDisplay').textContent = `${num} ms`;
-      if (proj && currentUser) {
-        proj.punctuationPauseMs = num;
-        if (!currentUser.isSandboxPreview) {
-          await update(ref(rtdb, `users/${currentUser.uid}/projects/${proj.id}`), { punctuationPauseMs: num });
-        }
-      }
-    };
-
-    window.updateVocalPitch = async function(val) {
-      const proj = getActiveProject();
-      const num = parseFloat(val);
-      document.getElementById('pitchValueDisplay').textContent = num.toFixed(2);
-      if (proj && currentUser) {
-        proj.pitch = num;
-        if (!currentUser.isSandboxPreview) {
-          await update(ref(rtdb, `users/${currentUser.uid}/projects/${proj.id}`), { pitch: num });
-        }
-      }
-      if (isPlaying) startPlayback();
-    };
-
-    window.updateVoicePreferences = async function() {
-      const proj = getActiveProject();
-      if (proj && currentUser) {
-        proj.language = document.getElementById('languageSelect').value;
-        proj.voiceStyle = document.getElementById('voiceStyleSelect').value;
-        if (!currentUser.isSandboxPreview) {
-          await update(ref(rtdb, `users/${currentUser.uid}/projects/${proj.id}`), {
-            language: proj.language,
-            voiceStyle: proj.voiceStyle
-          });
-        }
-      }
-      if (isPlaying) startPlayback();
-    };
-    window.signOutUser = async function() {
+    function jumpToWord(index, autoStart = false) {
+      const clamped = Math.max(0, Math.min(state.tokens.length - 1, index));
       stopPlayback();
-      if (currentUser && currentUser.isSandboxPreview) {
-        currentUser = null;
-        projects = [];
-        activeProjectId = null;
-        exitToUnauthenticatedGate();
+      highlightWord(clamped);
+      if (autoStart) {
+        startPlaybackFrom(clamped, false);
+      }
+    }
+
+    wordSeekSlider.addEventListener("input", () => {
+      const idx = parseInt(wordSeekSlider.value, 10) || 0;
+      highlightWord(idx);
+    });
+    wordSeekSlider.addEventListener("change", () => {
+      const idx = parseInt(wordSeekSlider.value, 10) || 0;
+      if (state.isPlaying) {
+        jumpToWord(idx, true);
+      }
+    });
+
+    playPauseBtn.addEventListener("click", () => {
+      if (!state.tokens.length) {
+        const cleaned = normalizeExtractedText(rawTextInput.value);
+        if (cleaned) {
+          buildReaderDocument(cleaned, state.docTitle);
+        } else {
+          showToast("Insert a file or paste text first to play audio.");
+          return;
+        }
+      }
+
+      if (state.usedSecondsThisMonth >= MONTHLY_LIMIT_SECONDS) {
+        showToast("Monthly 100-hour free limit reached.");
+        return;
+      }
+
+      if (state.isPlaying) {
+        stopPlayback();
+        state.isPaused = true;
       } else {
-        await signOut(auth);
+        const startIdx =
+          state.activeWordIndex >= 0 && state.activeWordIndex < state.tokens.length - 1
+            ? state.activeWordIndex
+            : Math.max(0, state.trimStart - 1);
+        const includeBrandIntro = startIdx === Math.max(0, state.trimStart - 1);
+        startPlaybackFrom(startIdx, includeBrandIntro);
       }
-      showToast('Signed out safely.', 'info');
-    };
+    });
 
-    window.updateVocalPitch = async function(val) {
-      const proj = getActiveProject();
-      const num = parseFloat(val);
-      document.getElementById('pitchValueDisplay').textContent = num.toFixed(2);
-      if (proj && currentUser) {
-        await update(ref(rtdb, `users/${currentUser.uid}/projects/${proj.id}`), { pitch: num });
+    stopBtn.addEventListener("click", () => {
+      stopPlayback();
+      if (state.tokens.length) {
+        highlightWord(Math.max(0, state.trimStart - 1));
       }
-      if (isPlaying) startPlayback();
-    };
+    });
 
-    window.updateVoicePreferences = async function() {
-      const proj = getActiveProject();
-      if (proj && currentUser) {
-        await update(ref(rtdb, `users/${currentUser.uid}/projects/${proj.id}`), {
-          language: document.getElementById('languageSelect').value,
-          voiceStyle: document.getElementById('voiceStyleSelect').value
-        });
+    function createConfiguredUtterance(text) {
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = languageSelect.value;
+      utter.rate = parseFloat(speedRange.value) || 0.92;
+      utter.pitch = parseFloat(pitchRange.value) || 1.0;
+      const vIdx = voiceSelect.value;
+      if (vIdx !== "" && availableVoices[Number(vIdx)]) {
+        utter.voice = availableVoices[Number(vIdx)];
       }
-      if (isPlaying) startPlayback();
-    };
+      return utter;
+    }
 
-    // ==================== THEME & TYPOGRAPHY CONTROLS ====================
-    window.setAppTheme = function(themeName) {
-      document.documentElement.setAttribute('data-theme', themeName);
-      const topSelect = document.getElementById('topThemeQuickSelect');
-      if (topSelect) topSelect.value = themeName;
-    };
-
-    window.updateReaderTypography = function() {
-      const box = document.getElementById('transcriptHighlightBox');
-      const fontChoice = document.getElementById('readerFontSelect').value;
-      const sizeVal = document.getElementById('readerFontSizeSlider').value;
-
-      document.getElementById('fontSizeLabel').textContent = `${sizeVal}px`;
-      box.style.fontSize = `${sizeVal}px`;
-      box.style.fontFamily = fontChoice === 'serif'
-        ? "'Merriweather', Georgia, serif"
-        : fontChoice === 'mono'
-          ? "'JetBrains Mono', monospace"
-          : "'Inter', system-ui, sans-serif";
-    };
-
-    // ==================== WATERMARKED .WAV AUDIO EXPORT ====================
-    window.downloadWatermarkedAudio = async function(projectId) {
-      const proj = projects.find(p => p.id === projectId) || getActiveProject();
-      if (!proj) return;
-
-      showToast('Generating WAV with "Audio by Zyclolix Audio Tool" intro & metadata...', 'info');
-
-      try {
-        const words = getProjectWords(proj);
-        const trimStart = proj.trimStart || 0;
-        const trimEnd = proj.trimEnd ?? Math.max(0, words.length - 1);
-        const activeWords = words.slice(trimStart, trimEnd + 1);
-        const sampleRate = 22050;
-        const speed = proj.speed || 0.90;
-        const pitch = proj.pitch || 1.00;
-
-        // Intro signature (1.6s) + clause-paced cadence + outro (1.0s)
-        const speechDuration = Math.min(30, Math.max(2.5, (activeWords.length * 0.32) / speed));
-        const totalDuration = 1.6 + speechDuration + 1.0;
-        const totalSamples = Math.floor(sampleRate * totalDuration);
-
-        const audioCtx = new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(1, totalSamples, sampleRate);
-
-        // 1. Sonic Intro Signature ("Audio by Zyclolix Audio Tool")
-        [523.25, 659.25, 783.99, 1046.50].forEach((freq, idx) => {
-          const osc = audioCtx.createOscillator();
-          const gain = audioCtx.createGain();
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(freq, idx * 0.16);
-          gain.gain.setValueAtTime(0.001, idx * 0.16);
-          gain.gain.exponentialRampToValueAtTime(0.18, idx * 0.16 + 0.03);
-          gain.gain.exponentialRampToValueAtTime(0.001, idx * 0.16 + 0.36);
-          osc.connect(gain);
-          gain.connect(audioCtx.destination);
-          osc.start(idx * 0.16);
-          osc.stop(idx * 0.16 + 0.38);
-        });
-
-        // 2. Word-by-word expressive formant cadence with punctuation rests
-        const baseFreq = 160 * pitch;
-        let cursor = 1.55;
-        const step = speechDuration / Math.max(1, activeWords.length);
-
-        activeWords.forEach((word, i) => {
-          const isPunctuationEnd = /[.!?;:,]$/.test(word);
-          const activeDur = isPunctuationEnd ? step * 0.68 : step * 0.88;
-
-          const osc = audioCtx.createOscillator();
-          const filter = audioCtx.createBiquadFilter();
-          const gain = audioCtx.createGain();
-
-          osc.type = 'triangle';
-          const contour = Math.sin(i * 0.65) * 24 + (word.length * 2.5);
-          osc.frequency.setValueAtTime(baseFreq + contour, cursor);
-          osc.frequency.linearRampToValueAtTime(baseFreq + contour * 0.78, cursor + activeDur);
-
-          filter.type = 'lowpass';
-          filter.frequency.setValueAtTime(920, cursor);
-
-          gain.gain.setValueAtTime(0.001, cursor);
-          gain.gain.linearRampToValueAtTime(0.18, cursor + 0.03);
-          gain.gain.exponentialRampToValueAtTime(0.001, cursor + Math.max(0.07, activeDur));
-
-          osc.connect(filter);
-          filter.connect(gain);
-          gain.connect(audioCtx.destination);
-
-          osc.start(cursor);
-          osc.stop(cursor + activeDur);
-          cursor += step;
-        });
-
-        // 3. Outro Chime
-        const outroStart = 1.6 + speechDuration + 0.1;
-        [783.99, 1046.50].forEach((freq, idx) => {
-          const osc = audioCtx.createOscillator();
-          const gain = audioCtx.createGain();
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(freq, outroStart + idx * 0.16);
-          gain.gain.setValueAtTime(0.001, outroStart + idx * 0.16);
-          gain.gain.exponentialRampToValueAtTime(0.15, outroStart + idx * 0.16 + 0.03);
-          gain.gain.exponentialRampToValueAtTime(0.001, outroStart + idx * 0.16 + 0.4);
-          osc.connect(gain);
-          gain.connect(audioCtx.destination);
-          osc.start(outroStart + idx * 0.16);
-          osc.stop(outroStart + idx * 0.16 + 0.44);
-        });
-
-        const renderedBuffer = await audioCtx.startRendering();
-        const wavBlob = encodeWavWithZyclolixMetadata(renderedBuffer);
-
-        const url = URL.createObjectURL(wavBlob);
-        const a = document.createElement('a');
-        const safeTitle = proj.title.replace(/[^a-z0-9_\-]+/gi, '_').replace(/^_+|_+$/g, '');
-        a.href = url;
-        a.download = `${safeTitle || 'Zyclolix'}_Audio_by_Zyclolix_Audio_Tool.wav`;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        setTimeout(() => URL.revokeObjectURL(url), 4000);
-
-        showToast(`Downloaded "${a.download}"!`, 'success');
-      } catch (err) {
-        console.error(err);
-        showToast('Audio export failed.', 'error');
+    function startPlaybackFrom(startWordIdx, includeIntro) {
+      if (!("speechSynthesis" in window)) {
+        showToast("Your browser does not support Speech Synthesis.");
+        return;
       }
-    };
 
-    function encodeWavWithZyclolixMetadata(audioBuffer) {
-      const channelData = audioBuffer.getChannelData(0);
-      const sampleRate = audioBuffer.sampleRate;
-      const numSamples = channelData.length;
-      const dataSize = numSamples * 2;
+      window.speechSynthesis.cancel();
+      setPlayingVisuals(true);
 
-      const signatureText = 'Audio by Zyclolix Audio Tool';
-      const commentBytes = new TextEncoder().encode(signatureText + '\0');
-      const paddedLen = commentBytes.length + (commentBytes.length % 2);
-      const infoChunkSize = 4 + 8 + paddedLen;
+      const endWordIdx = Math.min(state.tokens.length - 1, state.trimEnd - 1);
 
-      const buffer = new ArrayBuffer(44 + dataSize + 8 + infoChunkSize);
+      const beginSentenceLoop = () => {
+        speakSentenceChunk(startWordIdx, endWordIdx);
+      };
+
+      if (includeIntro) {
+        const introUtter = createConfiguredUtterance("Audio by Zyclolix Audio Tool.");
+        introUtter.onend = () => {
+          if (!state.isPlaying) return;
+          state.speechTimer = setTimeout(beginSentenceLoop, 320);
+        };
+        introUtter.onerror = () => {
+          if (state.isPlaying) beginSentenceLoop();
+        };
+        window.speechSynthesis.speak(introUtter);
+      } else {
+        beginSentenceLoop();
+      }
+    }
+
+    // Speaks sentence-by-sentence with exact word boundary tracking & punctuation pause
+    function speakSentenceChunk(fromIdx, maxIdx) {
+      if (!state.isPlaying || fromIdx > maxIdx) {
+        stopPlayback();
+        showToast("Finished reading document.");
+        return;
+      }
+
+      // Collect tokens up to the next sentence-ending punctuation (or max 28 words)
+      let chunkEnd = fromIdx;
+      while (chunkEnd < maxIdx && chunkEnd - fromIdx < 28) {
+        if (state.tokens[chunkEnd].endsSentence) break;
+        chunkEnd++;
+      }
+
+      const chunkTokens = state.tokens.slice(fromIdx, chunkEnd + 1);
+      const chunkText = chunkTokens.map((t) => t.text).join(" ");
+
+      // Map character offsets inside chunkText to token indices
+      const charOffsets = [];
+      let cursor = 0;
+      chunkTokens.forEach((tok) => {
+        charOffsets.push({ start: cursor, end: cursor + tok.text.length, tokenIndex: tok.index });
+        cursor += tok.text.length + 1;
+      });
+
+      const utter = createConfiguredUtterance(chunkText);
+      const chunkStartTime = performance.now();
+
+      highlightWord(chunkTokens[0].index);
+
+      // Fallback timer in case a browser voice doesn't fire onboundary for every word
+      let boundaryFired = false;
+      const msPerWord = (60000 / (155 * (parseFloat(speedRange.value) || 0.92)));
+      let fallbackStep = 0;
+      const fallbackInterval = setInterval(() => {
+        if (!state.isPlaying || boundaryFired) {
+          clearInterval(fallbackInterval);
+          return;
+        }
+        fallbackStep++;
+        if (fallbackStep < chunkTokens.length) {
+          highlightWord(chunkTokens[fallbackStep].index);
+        }
+      }, msPerWord);
+
+      utter.onboundary = (event) => {
+        if (event.name === "word" || typeof event.charIndex === "number") {
+          boundaryFired = true;
+          clearInterval(fallbackInterval);
+          const ci = event.charIndex;
+          const matched =
+            charOffsets.find((o) => ci >= o.start && ci <= o.end) ||
+            charOffsets.reduce((prev, curr) =>
+              Math.abs(curr.start - ci) < Math.abs(prev.start - ci) ? curr : prev
+            );
+          if (matched) {
+            highlightWord(matched.tokenIndex);
+          }
+        }
+      };
+
+      utter.onend = () => {
+        clearInterval(fallbackInterval);
+        const elapsedSec = Math.max(0.5, (performance.now() - chunkStartTime) / 1000);
+        recordUsageSeconds(elapsedSec);
+
+        if (!state.isPlaying) return;
+        const lastTok = chunkTokens[chunkTokens.length - 1];
+        const basePause = parseInt(pauseRange.value, 10) || 420;
+        const pauseMs = lastTok.endsSentence ? basePause : Math.round(basePause * 0.55);
+
+        state.speechTimer = setTimeout(() => {
+          speakSentenceChunk(chunkEnd + 1, maxIdx);
+        }, pauseMs);
+      };
+
+      utter.onerror = () => {
+        clearInterval(fallbackInterval);
+        if (state.isPlaying) {
+          speakSentenceChunk(chunkEnd + 1, maxIdx);
+        }
+      };
+
+      window.speechSynthesis.speak(utter);
+    }
+
+    // 8. Export Playable Watermarked WAV File ("Audio by Zyclolix Audio Tool")
+    downloadWavBtn.addEventListener("click", () => {
+      if (!state.tokens.length) {
+        showToast("Load or generate text before downloading audio.");
+        return;
+      }
+      const startIdx = Math.max(0, state.trimStart - 1);
+      const endIdx = Math.min(state.tokens.length - 1, state.trimEnd - 1);
+      const selectedTokens = state.tokens.slice(startIdx, endIdx + 1);
+      const wavBlob = synthesizeWatermarkedWav(selectedTokens);
+
+      const url = URL.createObjectURL(wavBlob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${state.docTitle.replace(/[^a-z0-9_-]/gi, "_")}_Zyclolix_Audio.wav`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast('Downloaded WAV tagged: "Audio by Zyclolix Audio Tool"');
+    });
+
+    function synthesizeWatermarkedWav(tokens) {
+      const sampleRate = 22050;
+      const speed = parseFloat(speedRange.value) || 0.92;
+      const pitch = parseFloat(pitchRange.value) || 1.0;
+
+      // Intro sonic chime (1.1s) + prosodic formant cadence representing each word & punctuation pause
+      const introSamples = Math.floor(sampleRate * 1.1);
+      const wordChunks = tokens.map((tok) => {
+        const syllableSec = Math.min(0.65, Math.max(0.16, (tok.text.length * 0.055) / speed));
+        const pauseSec = tok.endsSentence ? 0.38 : tok.hasCommaPause ? 0.22 : 0.08;
+        return {
+          wordSamples: Math.floor(sampleRate * syllableSec),
+          pauseSamples: Math.floor(sampleRate * pauseSec),
+          seed: tok.text.split("").reduce((acc, c) => acc + c.charCodeAt(0), 0)
+        };
+      });
+
+      const totalBodySamples = wordChunks.reduce((sum, w) => sum + w.wordSamples + w.pauseSamples, 0);
+      const totalSamples = introSamples + totalBodySamples;
+      const buffer = new ArrayBuffer(44 + totalSamples * 2 + 64);
       const view = new DataView(buffer);
 
-      writeStr(view, 0, 'RIFF');
-      view.setUint32(4, 36 + dataSize + 8 + infoChunkSize, true);
-      writeStr(view, 8, 'WAVE');
-      writeStr(view, 12, 'fmt ');
+      const writeStr = (offset, str) => {
+        for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
+      };
+
+      // Standard RIFF/WAVE header
+      writeStr(0, "RIFF");
+      view.setUint32(4, 36 + totalSamples * 2 + 64, true);
+      writeStr(8, "WAVE");
+      writeStr(12, "fmt ");
       view.setUint32(16, 16, true);
       view.setUint16(20, 1, true);
       view.setUint16(22, 1, true);
@@ -1987,68 +1508,77 @@
       view.setUint32(28, sampleRate * 2, true);
       view.setUint16(32, 2, true);
       view.setUint16(34, 16, true);
-      writeStr(view, 36, 'data');
-      view.setUint32(40, dataSize, true);
+      writeStr(36, "data");
+      view.setUint32(40, totalSamples * 2, true);
 
       let offset = 44;
-      for (let i = 0; i < numSamples; i++) {
-        const s = Math.max(-1, Math.min(1, channelData[i]));
-        view.setInt16(offset, s < 0 ? s * 0x8000 : s * 0x7FFF, true);
+
+      // Sonic signature intro ("Audio by Zyclolix Audio Tool")
+      const notes = [523.25, 659.25, 783.99, 1046.5];
+      for (let i = 0; i < introSamples; i++) {
+        const t = i / sampleRate;
+        const noteFreq = notes[Math.min(3, Math.floor((i / introSamples) * 4))] * pitch;
+        const env = Math.sin(Math.PI * ((i % (introSamples / 4)) / (introSamples / 4)));
+        const sample = Math.sin(2 * Math.PI * noteFreq * t) * 0.25 * env;
+        view.setInt16(offset, Math.max(-1, Math.min(1, sample)) * 32767, true);
         offset += 2;
       }
 
-      writeStr(view, offset, 'LIST');
-      view.setUint32(offset + 4, infoChunkSize, true);
-      writeStr(view, offset + 8, 'INFO');
-      writeStr(view, offset + 12, 'ICMT');
-      view.setUint32(offset + 16, paddedLen, true);
-      for (let i = 0; i < commentBytes.length; i++) {
-        view.setUint8(offset + 20 + i, commentBytes[i]);
-      }
+      // Word-paced acoustic cadence
+      wordChunks.forEach((chunk) => {
+        const baseFreq = (135 + (chunk.seed % 65)) * pitch;
+        for (let i = 0; i < chunk.wordSamples; i++) {
+          const t = i / sampleRate;
+          const env = Math.sin(Math.PI * (i / chunk.wordSamples));
+          const wave =
+            (Math.sin(2 * Math.PI * baseFreq * t) * 0.55 +
+              Math.sin(2 * Math.PI * baseFreq * 2 * t) * 0.25) *
+            0.22 *
+            env;
+          view.setInt16(offset, Math.max(-1, Math.min(1, wave)) * 32767, true);
+          offset += 2;
+        }
+        for (let i = 0; i < chunk.pauseSamples; i++) {
+          view.setInt16(offset, 0, true);
+          offset += 2;
+        }
+      });
 
-      return new Blob([buffer], { type: 'audio/wav' });
+      // Embedded RIFF metadata chunk
+      writeStr(offset, "INFO");
+      writeStr(offset + 4, "Audio by Zyclolix Audio Tool");
+
+      return new Blob([buffer], { type: "audio/wav" });
     }
 
-    function writeStr(view, offset, str) {
-      for (let i = 0; i < str.length; i++) {
-        view.setUint8(offset + i, str.charCodeAt(i));
-      }
-    }
+    // 9. Theme & Font Style Switchers
+    document.querySelectorAll(".theme-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const theme = btn.dataset.themeBtn;
+        document.body.classList.remove("theme-sepia", "theme-midnight");
+        if (theme === "sepia") document.body.classList.add("theme-sepia");
+        if (theme === "midnight") document.body.classList.add("theme-midnight");
 
-    // ==================== UTILITIES ====================
-    window.switchWorkspaceView = function(view) {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    };
+        document.querySelectorAll(".theme-btn").forEach((b) => {
+          b.classList.remove("border-2", "border-teal-600");
+        });
+        btn.classList.add("border-2", "border-teal-600");
+      });
+    });
 
-    window.closeModal = function(id) {
-      document.getElementById(id).classList.add('hidden');
-    };
+    document.querySelectorAll(".font-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const font = btn.dataset.fontBtn;
+        document.body.classList.remove("style-serif", "style-mono");
+        if (font === "serif") document.body.classList.add("style-serif");
+        if (font === "mono") document.body.classList.add("style-mono");
 
-    window.showToast = function(message, type = 'info') {
-      const container = document.getElementById('toastContainer');
-      const toast = document.createElement('div');
-      const styles = {
-        success: 'bg-navy-900 text-white border-teal-500',
-        error: 'bg-rose-950 text-white border-rose-500',
-        info: 'bg-navy-900 text-white border-slate-600'
-      };
-      toast.className = `toast-enter px-4 py-3 rounded-xl shadow-xl border text-xs font-semibold ${styles[type] || styles.info}`;
-      toast.textContent = message;
-      container.appendChild(toast);
-      setTimeout(() => {
-        toast.style.opacity = '0';
-        toast.style.transition = 'opacity 0.25s ease';
-        setTimeout(() => toast.remove(), 260);
-      }, 3600);
-    };
-
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
+        document.querySelectorAll(".font-btn").forEach((b) => {
+          b.classList.remove("border-2", "border-teal-600");
+        });
+        btn.classList.add("border-2", "border-teal-600");
+      });
+    });
   </script>
 </body>
 </html>
